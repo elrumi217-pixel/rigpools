@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RigPools Pro V6 — Cloud Mining Platform</title>
+  <meta name="description" content="RigPools Pro V6 — Cloud Mining Platform Web Application" />
+  <meta name="theme-color" content="#040814" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RigPools Pro" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icons/icon.svg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #040814;
+      --bg-card: rgba(11, 19, 40, 0.78);
+      --border-glow: rgba(56, 189, 248, 0.22);
+      --accent-cyan: #22d3ee;
+      --accent-blue: #3b82f6;
+      --accent-gold: #fbbf24;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      background: #02050e;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+    .app-frame {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-deep);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 80px rgba(14, 165, 233, 0.16);
+    }
+    @media (min-width: 520px) {
+      body {
+        background: radial-gradient(ellipse at 50% 0%, #0e2045 0%, #02050e 72%);
+      }
+      .app-frame {
+        border-left: 1px solid rgba(56, 189, 248, 0.18);
+        border-right: 1px solid rgba(56, 189, 248, 0.18);
+      }
+    }
+
+    /* Views */
+    .tab-page {
+      display: none;
+      flex: 1;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+      scrollbar-width: none;
+    }
+    .tab-page::-webkit-scrollbar { display: none; }
+    .tab-page.active { display: flex; flex-direction: column; }
+    .tab-page.full-bleed { padding-bottom: 66px; overflow: hidden; }
+
+    /* Glass surfaces */
+    .glass-panel {
+      background: rgba(8, 15, 32, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .glass-hud {
+      background: rgba(3, 8, 22, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .grad-gold {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+    }
+    .grad-cyan {
+      background: linear-gradient(135deg, #06b6d4 0%, #0284c7 55%, #2563eb 100%);
+    }
+    .grad-emerald {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+    }
+
+    /* Ticker */
+    .ticker-track {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: marquee 34s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Floating CS */
+    #csFab {
+      position: absolute;
+      z-index: 45;
+      right: 12px;
+      bottom: 92px;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    #csFab:active { cursor: grabbing; }
+    .pulse-ring {
+      animation: pulseRing 2.2s ease-out infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(34, 211, 238, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+    }
+
+    /* Mystery Box animation */
+    @keyframes floatBox {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-5px) rotate(-2deg); }
+      75% { transform: translateY(-3px) rotate(2deg); }
+    }
+    .mystery-box-anim {
+      animation: floatBox 2.6s ease-in-out infinite;
+    }
+    .mystery-box-anim:nth-child(2) { animation-delay: 0.3s; }
+    .mystery-box-anim:nth-child(3) { animation-delay: 0.6s; }
+    .mystery-box-anim:nth-child(4) { animation-delay: 0.9s; }
+    .mystery-box-anim:nth-child(5) { animation-delay: 1.2s; }
+    .mystery-box-anim:nth-child(6) { animation-delay: 1.5s; }
+
+    /* Chest bounce */
+    @keyframes chestGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.4)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.85)); }
+    }
+    .chest-ready { animation: chestGlow 1.8s ease-in-out infinite; }
+    @keyframes chestShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.12); }
+      40% { transform: rotate(12deg) scale(1.16); }
+      60% { transform: rotate(-10deg) scale(1.2); }
+      80% { transform: rotate(10deg) scale(1.15); }
+    }
+    .chest-opening { animation: chestShake 0.7s ease-in-out; }
+
+    /* Spin wheel canvas wrapper */
+    #wheelCanvas {
+      transition: transform 0s;
+      will-change: transform;
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 68px;
+      z-index: 40;
+      background: rgba(4, 9, 24, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(56, 189, 248, 0.2);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 4px 2px max(6px, env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 1px;
+      transition: color 0.18s ease, transform 0.15s ease;
+    }
+    .nav-btn svg { width: 20px; height: 20px; stroke-width: 1.9; }
+    .nav-btn.active { color: #22d3ee; }
+    .nav-btn.active svg {
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.65));
+      transform: translateY(-1px);
+    }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 20, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, #0f1b38 0%, #070d20 100%);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      padding: 20px;
+      scrollbar-width: none;
+    }
+    .modal-card::-webkit-scrollbar { display: none; }
+
+    #toastBox {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: 90%;
+      max-width: 360px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toast-item {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      animation: toastIn 0.24s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Ceremony Overlay */
+    #ceremonyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 95;
+    }
+    @keyframes ceremonyPop {
+      0% { transform: scale(0.5) translateY(20px); opacity: 0; }
+      60% { transform: scale(1.08) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .ceremony-pop {
+      animation: ceremonyPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shimmerGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(251, 191, 36, 0.35), 0 24px 60px rgba(0,0,0,0.75); }
+      50% { box-shadow: 0 0 42px rgba(251, 191, 36, 0.8), 0 24px 60px rgba(0,0,0,0.75); }
+    }
+    .ceremony-card {
+      animation: ceremonyPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards, shimmerGlow 2s ease-in-out infinite;
+      border-color: rgba(251, 191, 36, 0.7) !important;
+    }
+
+    /* Network Tree Lines */
+    .net-children {
+      margin-left: 14px;
+      padding-left: 10px;
+      border-left: 1.5px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .net-lvl-1 { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .net-lvl-2 { background: rgba(34, 211, 238, 0.2); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.4); }
+    .net-lvl-3 { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .net-lvl-4 { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .net-lvl-5 { background: rgba(251, 191, 36, 0.2); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.4); }
+
+    /* Hide file input */
+    .sr-only-input { display: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Product large cards */
+    .product-hero-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 360px;
+      overflow: hidden;
+      background: #060b18;
+    }
+    .product-hero-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* Limited Time HD portrait cards (crystal clear, no dimming) */
+    .limited-hero-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 520px;
+      overflow: hidden;
+      background: #060b18;
+    }
+    .limited-hero-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      filter: none;
+      image-rendering: auto;
+    }
+    .limited-period-pill {
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .limited-period-card {
+      transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .limited-period-card:active {
+      transform: scale(0.985);
+    }
+    /* Fullscreen video */
+    .bg-video-hd {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #030712;
+    }
+  </style>
+</head>
+<body>
+<div class="app-frame" id="appRoot">
+  <!-- Toast Container -->
+  <div id="toastBox"></div>
+  <!-- Full-frame Ceremony Confetti & Spark Canvas -->
+  <canvas id="ceremonyCanvas"></canvas>
+
+  <!-- =========================================================
+       LOGIN / ONBOARDING SCREEN (when logged out)
+       ========================================================= -->
+  <div id="authScreen" class="modal-backdrop" style="z-index: 90; background: #030712;">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl grad-cyan mb-3 shadow-lg shadow-cyan-500/30">
+          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white">RigPools <span class="text-cyan-400">Pro</span></h1>
+        <p class="text-xs text-slate-400 mt-1" data-i18n="auth_sub">Pengaturan awal akun &amp; rekening penarikan</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider" data-i18n="lbl_username">Nama Pengguna</label>
+          <input id="authName" type="text" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400" placeholder="Contoh: Raka Pratama" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider" data-i18n="lbl_bank_name">Nama Bank / E-Wallet</label>
+          <select id="authBank" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+            <option value="BCA">BCA</option>
+            <option value="BRI">BRI</option>
+            <option value="BNI">BNI</option>
+            <option value="Mandiri">Mandiri</option>
+            <option value="SeaBank">SeaBank</option>
+            <option value="DANA">DANA</option>
+            <option value="OVO">OVO</option>
+            <option value="GoPay">GoPay</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider" data-i18n="lbl_acc_num">Nomor Rekening / E-Wallet</label>
+          <input id="authAccNum" type="text" inputmode="numeric" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400" placeholder="Contoh: 1234567890" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider" data-i18n="lbl_acc_holder">Nama Pemilik Rekening</label>
+          <input id="authAccHolder" type="text" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400" placeholder="Sesuai buku tabungan" />
+        </div>
+        <button id="btnAuthStart" class="w-full mt-2 py-3 rounded-xl grad-cyan text-white font-bold text-sm shadow-lg shadow-cyan-500/25 active:scale-[0.98] transition" data-i18n="btn_enter">Masuk ke RigPools Pro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 1: BERANDA (Full-screen looping video, minimal HUD only)
+       ========================================================= -->
+  <section id="tab-beranda" class="tab-page full-bleed active">
+    <video id="homeVideo" class="bg-video-hd" autoplay loop muted playsinline preload="auto" poster="assets/images/homeThumb.jpg"></video>
+    <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(2,6,18,0.72) 0%, rgba(2,6,18,0.08) 28%, rgba(2,6,18,0.08) 78%, rgba(2,6,18,0.82) 100%);"></div>
+
+    <!-- Top HUD -->
+    <div class="relative z-10 flex items-start justify-between gap-2 p-3">
+      <!-- Top-left: Avatar + Username + Logout + VIP -->
+      <div class="flex flex-col gap-1.5 max-w-[54%]">
+        <div class="glass-hud rounded-2xl px-2.5 py-2 flex items-center gap-2">
+          <label for="avatarUpload" class="relative shrink-0 cursor-pointer" title="Unggah Foto Profil">
+            <img id="homeAvatar" class="w-10 h-10 rounded-full object-cover border-2 border-cyan-400 bg-slate-900 hidden" alt="Avatar" />
+            <div id="homeAvatarPlaceholder" class="w-10 h-10 rounded-full grad-cyan flex items-center justify-center text-white font-black text-sm border-2 border-cyan-300/70">RP</div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-cyan-500 border border-slate-950 flex items-center justify-center">
+              <svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </label>
+          <input id="avatarUpload" type="file" accept="image/*" class="sr-only-input" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1">
+              <button id="btnEditName" class="text-xs font-bold text-white truncate hover:text-cyan-300 transition text-left" title="Ubah Nama">Raka Pratama</button>
+              <button id="btnLogout" class="shrink-0 p-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/40 transition" title="Keluar">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-1 mt-0.5">
+              <span id="homeVipBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-black grad-gold text-slate-950">VIP 0</span>
+              <span class="text-[9.5px] text-cyan-200/90 font-semibold" id="homeActiveTag">RigPools</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-right: Saldo Deposit, Saldo Penarikan (live), Globe Language Switcher -->
+      <div class="flex flex-col items-end gap-1.5 max-w-[46%]">
+        <div class="glass-hud rounded-xl px-2.5 py-1.5 text-right w-full">
+          <div class="text-[9px] uppercase tracking-wider text-slate-300 font-semibold" data-i18n="lbl_deposit_bal">Saldo Deposit</div>
+          <div id="homeDepositBal" class="text-xs font-black text-amber-300 tabular-nums">Rp 20.000.000</div>
+        </div>
+        <div class="glass-hud rounded-xl px-2.5 py-1.5 text-right w-full">
+          <div class="flex items-center justify-end gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="text-[9px] uppercase tracking-wider text-emerald-300 font-semibold" data-i18n="lbl_wd_bal">Saldo Penarikan</span>
+          </div>
+          <div id="homeWdBal" class="text-xs font-black text-emerald-300 tabular-nums">Rp 0,0000</div>
+        </div>
+        <button id="btnLang" class="glass-hud rounded-full px-2.5 py-1 flex items-center gap-1.5 text-[10px] font-bold text-cyan-200 hover:bg-cyan-500/20 transition">
+          <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <span id="langCodeLabel">ID</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Running Crypto Ticker inside Beranda -->
+    <div class="relative z-10 mt-auto mb-1 mx-2 rounded-full glass-hud overflow-hidden py-1.5 px-1">
+      <div class="overflow-hidden">
+        <div id="cryptoTicker" class="ticker-track text-[10.5px] font-semibold text-slate-100 gap-6"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 2: ASET (Full-screen swipeable owned product videos)
+       ========================================================= -->
+  <section id="tab-aset" class="tab-page full-bleed">
+    <div id="assetFullContainer" class="relative flex-1 w-full h-full flex flex-col overflow-hidden bg-slate-950">
+      <!-- Dynamic owned video carousel rendered here -->
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 3: DOMPET (Deposit QRIS + Withdraw dynamic fee)
+       ========================================================= -->
+  <section id="tab-dompet" class="tab-page px-3 pt-3 gap-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-black text-white" data-i18n="nav_dompet">Dompet</h2>
+        <p class="text-[11px] text-slate-400" data-i18n="wallet_sub">Pengisian saldo QRIS &amp; penarikan harian</p>
+      </div>
+      <div class="glass-panel rounded-xl px-2.5 py-1.5 text-right">
+        <div class="text-[9px] text-slate-400 uppercase" data-i18n="lbl_total_profit_rate">Profit / Detik</div>
+        <div id="walletProfitRate" class="text-xs font-black text-emerald-400 tabular-nums">Rp 0,0000</div>
+      </div>
+    </div>
+
+    <!-- Balance summary cards -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="rounded-2xl p-3 bg-gradient-to-br from-amber-500/20 to-slate-900/90 border border-amber-400/30">
+        <div class="text-[10px] font-semibold text-amber-200 uppercase tracking-wider" data-i18n="lbl_deposit_bal">Saldo Deposit</div>
+        <div id="walletDepositBal" class="text-base font-black text-amber-300 mt-1 tabular-nums">Rp 20.000.000</div>
+      </div>
+      <div class="rounded-2xl p-3 bg-gradient-to-br from-emerald-500/20 to-slate-900/90 border border-emerald-400/30">
+        <div class="text-[10px] font-semibold text-emerald-200 uppercase tracking-wider" data-i18n="lbl_wd_bal">Saldo Penarikan</div>
+        <div id="walletWdBal" class="text-base font-black text-emerald-300 mt-1 tabular-nums">Rp 0,0000</div>
+      </div>
+    </div>
+
+    <!-- Sub-tabs: Deposit / Penarikan / Riwayat -->
+    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
+      <button class="wallet-sub-btn py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition" data-wtab="deposit" data-i18n="btn_deposit">Deposit</button>
+      <button class="wallet-sub-btn py-2 rounded-lg text-xs font-bold text-slate-300 transition" data-wtab="withdraw" data-i18n="btn_withdraw">Penarikan</button>
+      <button class="wallet-sub-btn py-2 rounded-lg text-xs font-bold text-slate-300 transition" data-wtab="history" data-i18n="btn_history">Riwayat</button>
+    </div>
+
+    <!-- DEPOSIT PANEL -->
+    <div id="wpanel-deposit" class="space-y-3">
+      <div class="glass-panel rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-cyan-300 uppercase tracking-wider" data-i18n="qris_title">Pembayaran QRIS Resmi</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Min. Rp 100.000</span>
+        </div>
+        <div class="bg-white rounded-2xl p-2 mx-auto max-w-[270px] shadow-xl">
+          <img id="qrisImg" src="assets/images/qris.jpg" alt="QRIS RigPools, Konter" class="w-full h-auto rounded-xl block" />
+        </div>
+        <div class="text-center text-[11px] text-slate-300">
+          Merchant: <span class="font-bold text-white">RigPools, Konter</span> &bull; NMID: <span class="font-mono text-cyan-300">ID1026611403357</span>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-300" data-i18n="lbl_dep_amount">Nominal Deposit (Tanpa Batas Maksimal)</label>
+          <input id="depositInput" type="number" min="100000" step="10000" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-cyan-400" placeholder="100000" />
+          <div class="grid grid-cols-4 gap-1.5 mt-2">
+            <button type="button" class="quick-dep py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-200" data-amt="100000">100K</button>
+            <button type="button" class="quick-dep py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-200" data-amt="500000">500K</button>
+            <button type="button" class="quick-dep py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-200" data-amt="1000000">1 Jt</button>
+            <button type="button" class="quick-dep py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-200" data-amt="5000000">5 Jt</button>
+          </div>
+        </div>
+        <button id="btnDoDeposit" class="w-full py-3 rounded-xl grad-cyan text-white font-bold text-sm shadow-lg active:scale-[0.98] transition" data-i18n="btn_confirm_dep">Konfirmasi Deposit QRIS</button>
+      </div>
+    </div>
+
+    <!-- WITHDRAW PANEL -->
+    <div id="wpanel-withdraw" class="space-y-3 hidden">
+      <div class="glass-panel rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-300 uppercase tracking-wider" data-i18n="wd_title">Form Penarikan Saldo</span>
+          <span id="wdHoursBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">12:00 - 17:00</span>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 p-3 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold" data-i18n="lbl_saved_bank">Rekening Tujuan Tersimpan</span>
+            <button id="btnEditBank" class="text-[10px] font-bold text-cyan-400 hover:underline" data-i18n="btn_edit">Ubah</button>
+          </div>
+          <div class="text-sm font-black text-white" id="wdBankName">-</div>
+          <div class="text-xs font-mono text-cyan-300" id="wdBankAcc">-</div>
+          <div class="text-[11px] text-slate-300" id="wdBankHolder">-</div>
+        </div>
+
+        <div class="text-[11px] rounded-xl bg-amber-500/10 border border-amber-400/25 p-2.5 text-amber-200 space-y-0.5">
+          <div>&bull; <span data-i18n="wd_rule_1">Min. penarikan Rp 100.000 &bull; Maks. 1x per hari</span></div>
+          <div>&bull; <span data-i18n="wd_rule_2">Jam aktif penarikan: 12.00 – 17.00</span></div>
+          <div>&bull; <span data-i18n="wd_rule_3">Admin: Senin–Jumat 10% | Sabtu–Minggu 15%</span></div>
+        </div>
+
+        <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-[11px] text-slate-300 cursor-pointer">
+          <span data-i18n="lbl_sim_wd_time">Mode Simulasi: Izinkan di luar jam 12:00–17:00</span>
+          <input id="simWdToggle" type="checkbox" class="accent-cyan-400 w-4 h-4" />
+        </label>
+
+        <div>
+          <label class="text-[11px] font-semibold text-slate-300" data-i18n="lbl_wd_amount">Nominal Penarikan</label>
+          <input id="withdrawInput" type="number" min="100000" step="10000" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-emerald-400" placeholder="100000" />
+        </div>
+
+        <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 text-xs space-y-1.5">
+          <div class="flex justify-between text-slate-300"><span data-i18n="lbl_fee_rate">Tarif Admin Hari Ini</span><span id="wdFeeRateText" class="font-bold text-amber-300">10%</span></div>
+          <div class="flex justify-between text-slate-300"><span data-i18n="lbl_fee_amt">Potongan Biaya Admin</span><span id="wdFeeAmtText" class="font-bold text-rose-400">Rp 0</span></div>
+          <div class="border-t border-slate-800 pt-1.5 flex justify-between font-black text-emerald-300"><span data-i18n="lbl_net_recv">Nominal Bersih Diterima</span><span id="wdNetText">Rp 0</span></div>
+        </div>
+
+        <button id="btnDoWithdraw" class="w-full py-3 rounded-xl grad-emerald text-slate-950 font-black text-sm shadow-lg active:scale-[0.98] transition" data-i18n="btn_submit_wd">Ajukan Penarikan</button>
+      </div>
+    </div>
+
+    <!-- HISTORY PANEL -->
+    <div id="wpanel-history" class="space-y-2 hidden">
+      <div id="txHistoryList" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 4: VIP (VIP 0 - VIP 10 Target & Daily Salary)
+       ========================================================= -->
+  <section id="tab-vip" class="tab-page px-3 pt-3 gap-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-black text-white" data-i18n="nav_vip">Target VIP</h2>
+        <p class="text-[11px] text-slate-400" data-i18n="vip_sub">Gaji harian berdasarkan tim aktif (memiliki produk)</p>
+      </div>
+      <div id="vipCurrentPill" class="px-3 py-1 rounded-full grad-gold text-slate-950 text-xs font-black">VIP 0</div>
+    </div>
+
+    <!-- Status Summary & 7-Day Reset Timer -->
+    <div class="glass-panel rounded-2xl p-3.5 space-y-2.5">
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-xl bg-slate-900/90 p-2 border border-slate-800">
+          <div class="text-[9.5px] text-slate-400 uppercase" data-i18n="lbl_active_team">Tim Aktif</div>
+          <div id="vipActiveTeamCount" class="text-base font-black text-cyan-300 mt-0.5">0</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 p-2 border border-slate-800">
+          <div class="text-[9.5px] text-slate-400 uppercase" data-i18n="lbl_daily_salary">Gaji / Hari</div>
+          <div id="vipSalaryToday" class="text-sm font-black text-amber-300 mt-0.5">Rp 0</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 p-2 border border-slate-800">
+          <div class="text-[9.5px] text-slate-400 uppercase" data-i18n="lbl_reset_7d">Reset 7 Hari</div>
+          <div id="vipResetCountdown" class="text-[11px] font-black text-rose-300 mt-1 tabular-nums">6h 23:59:59</div>
+        </div>
+      </div>
+      <div class="text-[10.5px] text-slate-300 leading-relaxed">
+        <span data-i18n="vip_note">Anggota tim hanya dihitung jika sudah membeli produk. Target direset setiap 7 hari pukul 00:00 — jika target mingguan tidak tercapai, level VIP turun 1 tingkat (mis. VIP 1 &rarr; VIP 0).</span>
+      </div>
+      <div id="vipSalaryWindowBanner" class="text-[10px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-amber-200 text-center">
+        Jadwal klaim gaji harian: 00:00 – 21:00 (lewat 21:00 hangus hari ini)
+      </div>
+      <button id="btnVipClaimSalary" class="w-full py-2.5 rounded-xl grad-gold text-slate-950 font-black text-xs shadow-lg disabled:opacity-40 disabled:cursor-not-allowed transition" data-i18n="btn_claim_salary">Klaim Gaji Harian</button>
+    </div>
+
+    <!-- VIP 0 - VIP 10 Table -->
+    <div id="vipTierList" class="space-y-2"></div>
+  </section>
+
+  <!-- =========================================================
+       TAB 5: PRODUK (VIP Products 7 Levels & Limited Time)
+       ========================================================= -->
+  <section id="tab-produk" class="tab-page px-3 pt-3 gap-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-black text-white" data-i18n="nav_produk">Katalog Produk</h2>
+        <p class="text-[11px] text-slate-400" data-i18n="prod_sub">Pilih rig mining HD untuk profit per detik</p>
+      </div>
+      <div class="text-right">
+        <div class="text-[9px] text-slate-400 uppercase" data-i18n="lbl_deposit_bal">Saldo Deposit</div>
+        <div id="prodDepositBal" class="text-xs font-black text-amber-300 tabular-nums">Rp 20.000.000</div>
+      </div>
+    </div>
+
+    <!-- 2 Separate Product Menus -->
+    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
+      <button class="prod-sub-btn py-2 rounded-lg text-xs font-bold grad-cyan text-white transition" data-ptab="vip" data-i18n="tab_prod_vip">Produk VIP</button>
+      <button class="prod-sub-btn py-2 rounded-lg text-xs font-bold text-slate-300 transition" data-ptab="limited" data-i18n="tab_prod_limited">Limited Time</button>
+    </div>
+
+    <!-- VIP Product Cards (Large visual thumbnails, profit PER SECOND ONLY) -->
+    <div id="productVipList" class="space-y-3.5"></div>
+
+    <!-- Limited Time Catalog (Coming Soon) -->
+    <div id="productLimitedList" class="space-y-3.5 hidden"></div>
+  </section>
+
+  <!-- =========================================================
+       TAB 6: BONUS (Salary, Absen, Spin Wheel, Mystery Box, Chests)
+       ========================================================= -->
+  <section id="tab-bonus" class="tab-page px-3 pt-3 gap-3">
+    <div>
+      <h2 class="text-lg font-black text-white" data-i18n="nav_bonus">Pusat Bonus</h2>
+      <p class="text-[11px] text-slate-400" data-i18n="bonus_sub">Gaji harian, absen, spin wheel, kotak misteri &amp; peti undangan</p>
+    </div>
+
+    <!-- 1. Gaji Harian & Absen Harian -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="glass-panel rounded-2xl p-3 flex flex-col justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-bold text-amber-300 uppercase" data-i18n="lbl_daily_salary">Gaji Harian</div>
+          <div id="bonusSalaryVal" class="text-base font-black text-white mt-0.5">Rp 0</div>
+          <div id="bonusSalaryReq" class="text-[10px] text-slate-400 mt-0.5">5 tim: Rp 5.000 &bull; 50 tim: Rp 50.000</div>
+          <div class="text-[9.5px] font-bold text-amber-200/90 mt-1">Klaim: 00:00 – 21:00</div>
+          <div class="text-[9.5px] font-bold text-rose-300 mt-0.5 tabular-nums">Reset 7h: <span id="bonusVipCountdown">6h 23:59:59</span></div>
+        </div>
+        <button id="btnBonusSalary" class="w-full py-2 rounded-xl grad-gold text-slate-950 font-black text-[11px] disabled:opacity-40 disabled:cursor-not-allowed transition" data-i18n="btn_claim">Klaim</button>
+      </div>
+      <div class="glass-panel rounded-2xl p-3 flex flex-col justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-bold text-cyan-300 uppercase" data-i18n="lbl_daily_checkin">Absen Harian</div>
+          <div class="text-base font-black text-white mt-0.5">Rp 200</div>
+          <div class="text-[10px] text-slate-400 mt-0.5" data-i18n="lbl_checkin_note">Wajib punya produk aktif &bull; Reset 00:00</div>
+        </div>
+        <button id="btnBonusCheckin" class="w-full py-2 rounded-xl grad-cyan text-white font-black text-[11px] disabled:opacity-40 disabled:cursor-not-allowed transition" data-i18n="btn_claim">Klaim</button>
+      </div>
+    </div>
+
+    <!-- 2. SPIN WHEEL (10 Columns, rigged strictly to 1000/2000/3000, exact match) -->
+    <div class="glass-panel rounded-2xl p-3.5 text-center space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="text-left">
+          <div class="text-sm font-black text-white" data-i18n="spin_title">Spin Wheel Keberuntungan</div>
+          <div class="text-[10px] text-slate-400" data-i18n="spin_sub">Beli produk = +1 Free Spin (1.000 – 10.000)</div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black">
+          <span id="spinTicketCount">0</span> Spin
+        </span>
+      </div>
+      <div class="relative mx-auto w-[264px] h-[264px] flex items-center justify-center">
+        <!-- Top Fixed Pointer -->
+        <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-lg">
+          <svg width="28" height="30" viewBox="0 0 28 30"><polygon points="14,30 2,4 26,4" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5"/></svg>
+        </div>
+        <canvas id="wheelCanvas" width="528" height="528" class="w-[264px] h-[264px] rounded-full shadow-2xl border-4 border-amber-400/60"></canvas>
+        <button id="btnSpinNow" class="absolute z-10 w-16 h-16 rounded-full grad-gold border-4 border-slate-950 text-slate-950 font-black text-[11px] shadow-xl active:scale-95 transition">SPIN</button>
+      </div>
+    </div>
+
+    <!-- 3. KOTAK MISTERI (6 Animated Boxes) -->
+    <div class="glass-panel rounded-2xl p-3.5 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-sm font-black text-white" data-i18n="mystery_title">Kotak Misteri</div>
+          <div class="text-[10px] text-slate-400">09:00-12:00 &bull; 15:00-17:00 &bull; 19:00-21:00</div>
+        </div>
+        <span id="mysteryStatusBadge" class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-slate-800 text-slate-300">Tutup</span>
+      </div>
+      <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700/70 text-[10.5px] text-slate-300 cursor-pointer">
+        <span data-i18n="lbl_sim_mystery">Mode Simulasi: Buka kotak misteri kapan saja</span>
+        <input id="simMysteryToggle" type="checkbox" class="accent-cyan-400 w-4 h-4" />
+      </label>
+      <div id="mysteryGrid" class="grid grid-cols-3 gap-2.5"></div>
+    </div>
+
+    <!-- 4. BONUS PETI UNDANGAN (1/3/6/10/15 invites -> 1-5 chests) -->
+    <div class="glass-panel rounded-2xl p-3.5 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-sm font-black text-white" data-i18n="chest_title">Bonus Peti Undangan</div>
+          <div class="text-[10px] text-slate-400" data-i18n="chest_sub">Reset harian pukul 00:00 &bull; Masuk Saldo Deposit</div>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold"><span id="chestInviteCount">0</span> Tim</span>
+      </div>
+      <div id="chestList" class="grid grid-cols-1 gap-2"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 7: JARINGAN (Team List, WhatsApp Chat, Commissions)
+       ========================================================= -->
+  <section id="tab-jaringan" class="tab-page px-3 pt-3 gap-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-black text-white" data-i18n="nav_jaringan">Jaringan &amp; Tim</h2>
+        <p class="text-[11px] text-slate-400" data-i18n="net_sub">Kelola downline, komisi deposit &amp; rabat sewa</p>
+      </div>
+      <button id="btnSimInvite" class="px-2.5 py-1.5 rounded-xl grad-cyan text-white text-[10.5px] font-bold shadow active:scale-95 transition">+ Simulasi Tim</button>
+    </div>
+
+    <!-- Invite Link Box -->
+    <div class="glass-panel rounded-2xl p-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[10px] text-slate-400 uppercase font-semibold" data-i18n="lbl_ref_link">Tautan Undangan Anda</div>
+        <div id="refLinkText" class="text-xs font-mono text-cyan-300 truncate mt-0.5">https://rigpools.app/ref/RKP8821</div>
+      </div>
+      <button id="btnCopyRef" class="shrink-0 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition" data-i18n="btn_copy">Salin</button>
+    </div>
+
+    <!-- Commission Structures -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="glass-panel rounded-2xl p-3 space-y-1.5">
+        <div class="text-[10.5px] font-black text-amber-300 uppercase" data-i18n="comm_dep_title">Komisi Deposit</div>
+        <div class="text-[11px] text-slate-200 space-y-0.5 tabular-nums">
+          <div class="flex justify-between"><span>Level 1</span><span class="font-bold text-emerald-300">10%</span></div>
+          <div class="flex justify-between"><span>Level 2</span><span class="font-bold text-emerald-300">3%</span></div>
+          <div class="flex justify-between"><span>Level 3</span><span class="font-bold text-emerald-300">1%</span></div>
+          <div class="flex justify-between"><span>Level 4</span><span class="font-bold text-emerald-300">1%</span></div>
+          <div class="flex justify-between"><span>Level 5</span><span class="font-bold text-emerald-300">1%</span></div>
+        </div>
+      </div>
+      <div class="glass-panel rounded-2xl p-3 space-y-1.5">
+        <div class="text-[10.5px] font-black text-cyan-300 uppercase" data-i18n="comm_rabat_title">Komisi Rabat</div>
+        <div class="text-[11px] text-slate-200 space-y-0.5 tabular-nums">
+          <div class="flex justify-between"><span>Level 1</span><span class="font-bold text-cyan-300">5%</span></div>
+          <div class="flex justify-between"><span>Level 2</span><span class="font-bold text-cyan-300">4%</span></div>
+          <div class="flex justify-between"><span>Level 3</span><span class="font-bold text-cyan-300">3%</span></div>
+          <div class="flex justify-between"><span>Level 4</span><span class="font-bold text-cyan-300">2%</span></div>
+          <div class="flex justify-between"><span>Level 5</span><span class="font-bold text-cyan-300">1%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team List (Expandable Hierarchical Tree) -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-bold text-white uppercase tracking-wider" data-i18n="lbl_team_list">Struktur Tim (Level 1 – 5)</div>
+        <span id="teamSummaryBadge" class="text-[10.5px] text-cyan-300 font-semibold">0 Aktif / 0 Total</span>
+      </div>
+      <div id="teamLevelFilter" class="grid grid-cols-6 gap-1"></div>
+      <div id="teamMemberList" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       DRAGGABLE FLOATING CS ICON (Female Headset Icon)
+       ========================================================= -->
+  <button id="csFab" class="w-12 h-12 rounded-full grad-cyan border-2 border-white/80 shadow-xl flex items-center justify-center pulse-ring" title="Hubungi CS">
+    <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M4 12a8 8 0 0 1 16 0" />
+      <path d="M4 12v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2z" fill="rgba(255,255,255,0.22)" />
+      <path d="M20 12v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2z" fill="rgba(255,255,255,0.22)" />
+      <circle cx="12" cy="11.5" r="3.5" fill="rgba(255,255,255,0.25)" />
+      <path d="M9.5 19.5c1 .8 4 .8 5 0" />
+    </svg>
+  </button>
+
+  <!-- =========================================================
+       7 BOTTOM NAVIGATION MENUS
+       ========================================================= -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-tab="beranda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span data-i18n="nav_beranda">Beranda</span>
+    </button>
+    <button class="nav-btn" data-tab="aset">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+      <span data-i18n="nav_aset">Aset</span>
+    </button>
+    <button class="nav-btn" data-tab="dompet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16 12h4"/><circle cx="16.5" cy="12" r="0.8"/></svg>
+      <span data-i18n="nav_dompet">Dompet</span>
+    </button>
+    <button class="nav-btn" data-tab="vip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 18h18l-2-10-4.5 4L12 6l-2.5 6L5 8z"/></svg>
+      <span data-i18n="nav_vip">VIP</span>
+    </button>
+    <button class="nav-btn" data-tab="produk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2l2 4h8l2-4"/><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 11v2M15 11v2"/></svg>
+      <span data-i18n="nav_produk">Produk</span>
+    </button>
+    <button class="nav-btn" data-tab="bonus">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8c-1.5-3-5-3-5-1s3.5 1 5 1c1.5 0 5 1 5-1s-3.5-2-5 1z"/></svg>
+      <span data-i18n="nav_bonus">Bonus</span>
+    </button>
+    <button class="nav-btn" data-tab="jaringan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 7.5v4.5M12 12l-5.5 4M12 12l5.5 4"/></svg>
+      <span data-i18n="nav_jaringan">Jaringan</span>
+    </button>
+  </nav>
+
+  <!-- =========================================================
+       UNIVERSAL MODAL
+       ========================================================= -->
+  <div id="genericModal" class="modal-backdrop">
+    <div class="modal-card" id="genericModalBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== MEDIA MAP (INLINED AT BUILD) ==================== */
+  const MEDIA = {
+    homeVideo: "assets/videos/homeVideo.mp4",
+    homeThumb: "assets/images/homeThumb.jpg",
+    qris: "assets/images/qris.jpg",
+    vip1Video: "assets/videos/vip1Video.mp4",
+    vip1Thumb: "assets/images/vip1Thumb.jpg",
+    vip2Video: "assets/videos/vip2Video.mp4",
+    vip2Thumb: "assets/images/vip2Thumb.jpg",
+    vip3Video: "assets/videos/vip3Video.mp4",
+    vip3Thumb: "assets/images/vip3Thumb.jpg",
+    vip4Video: "assets/videos/vip4Video.mp4",
+    vip4Thumb: "assets/images/vip4Thumb.jpg",
+    vip5Video: "assets/videos/vip5Video.mp4",
+    vip5Thumb: "assets/images/vip5Thumb.jpg",
+    vip6Video: "assets/videos/vip6Video.mp4",
+    vip6Thumb: "assets/images/vip6Thumb.jpg",
+    vip7Video: "assets/videos/vip7Video.mp4",
+    vip7Thumb: "assets/images/vip7Thumb.jpg",
+    lim1Thumb: "assets/images/lim1Thumb.jpg",
+    lim2Thumb: "assets/images/lim2Thumb.jpg",
+    lim3Thumb: "assets/images/lim3Thumb.jpg",
+    lim4Thumb: "assets/images/lim4Thumb.jpg",
+    lim5Thumb: "assets/images/lim5Thumb.jpg",
+  };
+
+  /* ==================== I18N (ID, EN, ZH) ==================== */
+  const I18N = {
+    id: {
+      nav_beranda: "Beranda", nav_aset: "Aset", nav_dompet: "Dompet", nav_vip: "VIP",
+      nav_produk: "Produk", nav_bonus: "Bonus", nav_jaringan: "Jaringan",
+      lbl_deposit_bal: "Saldo Deposit", lbl_wd_bal: "Saldo Penarikan",
+      auth_sub: "Pengaturan awal akun & rekening penarikan", lbl_username: "Nama Pengguna",
+      lbl_bank_name: "Nama Bank / E-Wallet", lbl_acc_num: "Nomor Rekening / E-Wallet",
+      lbl_acc_holder: "Nama Pemilik Rekening", btn_enter: "Masuk ke RigPools Pro",
+      wallet_sub: "Pengisian saldo QRIS & penarikan harian", lbl_total_profit_rate: "Profit / Detik",
+      btn_deposit: "Deposit", btn_withdraw: "Penarikan", btn_history: "Riwayat",
+      qris_title: "Pembayaran QRIS Resmi", lbl_dep_amount: "Nominal Deposit (Tanpa Batas Maksimal)",
+      btn_confirm_dep: "Konfirmasi Deposit QRIS", wd_title: "Form Penarikan Saldo",
+      lbl_saved_bank: "Rekening Tujuan Tersimpan", btn_edit: "Ubah",
+      wd_rule_1: "Min. penarikan Rp 100.000 • Maks. 1x per hari",
+      wd_rule_2: "Jam aktif penarikan: 12.00 – 17.00",
+      wd_rule_3: "Admin: Senin–Jumat 10% | Sabtu–Minggu 15%",
+      lbl_sim_wd_time: "Mode Simulasi: Izinkan di luar jam 12:00–17:00",
+      lbl_wd_amount: "Nominal Penarikan", lbl_fee_rate: "Tarif Admin Hari Ini",
+      lbl_fee_amt: "Potongan Biaya Admin", lbl_net_recv: "Nominal Bersih Diterima",
+      btn_submit_wd: "Ajukan Penarikan", vip_sub: "Gaji harian berdasarkan tim aktif (memiliki produk)",
+      lbl_active_team: "Tim Aktif", lbl_daily_salary: "Gaji / Hari", lbl_reset_7d: "Reset 7 Hari",
+      vip_note: "Anggota tim hanya dihitung jika sudah membeli produk. Target direset setiap 7 hari pukul 00:00 — jika target mingguan tidak tercapai, level VIP turun 1 tingkat.",
+      btn_claim_salary: "Klaim Gaji Harian", prod_sub: "Pilih rig mining HD untuk profit per detik",
+      tab_prod_vip: "Produk VIP", tab_prod_limited: "Limited Time",
+      bonus_sub: "Gaji harian, absen, spin wheel, kotak misteri & peti undangan",
+      lbl_daily_checkin: "Absen Harian", lbl_checkin_note: "Wajib punya produk aktif • Reset 00:00",
+      btn_claim: "Klaim", spin_title: "Spin Wheel Keberuntungan",
+      spin_sub: "Beli produk = +1 Free Spin (1.000 – 10.000)",
+      mystery_title: "Kotak Misteri", lbl_sim_mystery: "Mode Simulasi: Buka kotak misteri kapan saja",
+      chest_title: "Bonus Peti Undangan", chest_sub: "Reset harian pukul 00:00 • Masuk Saldo Deposit",
+      net_sub: "Kelola downline, komisi deposit & rabat sewa", lbl_ref_link: "Tautan Undangan Anda",
+      btn_copy: "Salin", comm_dep_title: "Komisi Deposit", comm_rabat_title: "Komisi Rabat",
+      lbl_team_list: "Daftar Anggota Tim"
+    },
+    en: {
+      nav_beranda: "Home", nav_aset: "Assets", nav_dompet: "Wallet", nav_vip: "VIP",
+      nav_produk: "Products", nav_bonus: "Bonus", nav_jaringan: "Network",
+      lbl_deposit_bal: "Deposit Balance", lbl_wd_bal: "Withdraw Balance",
+      auth_sub: "Initial account & withdrawal bank setup", lbl_username: "Username",
+      lbl_bank_name: "Bank / E-Wallet Name", lbl_acc_num: "Account Number",
+      lbl_acc_holder: "Account Holder Name", btn_enter: "Enter RigPools Pro",
+      wallet_sub: "QRIS top-up & daily withdrawals", lbl_total_profit_rate: "Profit / Sec",
+      btn_deposit: "Deposit", btn_withdraw: "Withdraw", btn_history: "History",
+      qris_title: "Official QRIS Payment", lbl_dep_amount: "Deposit Amount (No Max Limit)",
+      btn_confirm_dep: "Confirm QRIS Deposit", wd_title: "Withdrawal Form",
+      lbl_saved_bank: "Saved Bank Account", btn_edit: "Edit",
+      wd_rule_1: "Min. withdrawal Rp 100,000 • Max 1x/day",
+      wd_rule_2: "Active hours: 12:00 – 17:00",
+      wd_rule_3: "Fee: Mon–Fri 10% | Sat–Sun 15%",
+      lbl_sim_wd_time: "Simulation Mode: Allow outside 12:00–17:00",
+      lbl_wd_amount: "Withdrawal Amount", lbl_fee_rate: "Today's Fee Rate",
+      lbl_fee_amt: "Admin Fee", lbl_net_recv: "Net Amount Received",
+      btn_submit_wd: "Submit Withdrawal", vip_sub: "Daily salary based on active team members",
+      lbl_active_team: "Active Team", lbl_daily_salary: "Salary / Day", lbl_reset_7d: "7-Day Reset",
+      vip_note: "Only team members with active products count. Target resets every 7 days at 00:00 — missing the weekly target drops VIP by 1 level.",
+      btn_claim_salary: "Claim Daily Salary", prod_sub: "Choose HD mining rigs for per-second profit",
+      tab_prod_vip: "VIP Products", tab_prod_limited: "Limited Time",
+      bonus_sub: "Daily salary, check-in, spin wheel, mystery box & chests",
+      lbl_daily_checkin: "Daily Check-in", lbl_checkin_note: "Active product required • Resets 00:00",
+      btn_claim: "Claim", spin_title: "Lucky Spin Wheel",
+      spin_sub: "Buy product = +1 Free Spin (1,000 – 10,000)",
+      mystery_title: "Mystery Boxes", lbl_sim_mystery: "Simulation Mode: Open anytime",
+      chest_title: "Invite Chest Bonus", chest_sub: "Daily reset 00:00 • To Deposit Balance",
+      net_sub: "Manage downline, deposit & rebate commissions", lbl_ref_link: "Your Invite Link",
+      btn_copy: "Copy", comm_dep_title: "Deposit Comm.", comm_rabat_title: "Rebate Comm.",
+      lbl_team_list: "Team Members"
+    },
+    zh: {
+      nav_beranda: "首页", nav_aset: "资产", nav_dompet: "钱包", nav_vip: "VIP",
+      nav_produk: "产品", nav_bonus: "奖励", nav_jaringan: "团队",
+      lbl_deposit_bal: "充值余额", lbl_wd_bal: "提现余额",
+      auth_sub: "初始账户与提现银行卡设置", lbl_username: "用户名",
+      lbl_bank_name: "银行 / 电子钱包", lbl_acc_num: "收款账号",
+      lbl_acc_holder: "开户姓名", btn_enter: "进入 RigPools Pro",
+      wallet_sub: "QRIS 充值与每日提现", lbl_total_profit_rate: "每秒收益",
+      btn_deposit: "充值", btn_withdraw: "提现", btn_history: "记录",
+      qris_title: "官方 QRIS 支付", lbl_dep_amount: "充值金额（无上限）",
+      btn_confirm_dep: "确认 QRIS 充值", wd_title: "提现申请",
+      lbl_saved_bank: "已保存收款账户", btn_edit: "修改",
+      wd_rule_1: "最低提现 Rp 100,000 • 每日限 1 次",
+      wd_rule_2: "提现时间: 12:00 – 17:00",
+      wd_rule_3: "手续费: 周一至周五 10% | 周末 15%",
+      lbl_sim_wd_time: "模拟模式: 允许在 12:00–17:00 外提现",
+      lbl_wd_amount: "提现金额", lbl_fee_rate: "今日手续费率",
+      lbl_fee_amt: "手续费扣除", lbl_net_recv: "实际到账金额",
+      btn_submit_wd: "提交提现", vip_sub: "根据有效团队人数领取日薪",
+      lbl_active_team: "有效团队", lbl_daily_salary: "日薪", lbl_reset_7d: "7天重置",
+      vip_note: "仅购买过产品的成员计入有效团队。每7天00:00重置目标，未达标将降一级VIP。",
+      btn_claim_salary: "领取每日薪资", prod_sub: "选择高清矿机获取每秒收益",
+      tab_prod_vip: "VIP 产品", tab_prod_limited: "限时产品",
+      bonus_sub: "日薪、签到、转盘、神秘宝箱与邀请宝箱",
+      lbl_daily_checkin: "每日签到", lbl_checkin_note: "需有生效产品 • 00:00重置",
+      btn_claim: "领取", spin_title: "幸运大转盘",
+      spin_sub: "购买产品获1次免费旋转 (1,000 – 10,000)",
+      mystery_title: "神秘盲盒", lbl_sim_mystery: "模拟模式: 随时开启",
+      chest_title: "邀请宝箱奖励", chest_sub: "每日00:00重置 • 发放至充值余额",
+      net_sub: "管理下级、充值与返佣奖励", lbl_ref_link: "您的邀请链接",
+      btn_copy: "复制", comm_dep_title: "充值佣金", comm_rabat_title: "返佣收益",
+      lbl_team_list: "团队成员列表"
+    }
+  };
+
+  /* ==================== PRODUCT CATALOG (Exact User Specs) ==================== */
+  const PRODUCTS_VIP = [
+    { id: 1, level: 1, name: "Starter Miner", price: 100000, days: 3, perSec: 0.4629, maxBuy: 1, videoKey: "vip1Video", thumbKey: "vip1Thumb", badgeColor: "from-rose-500 to-red-700" },
+    { id: 2, level: 2, name: "Turbo Rig", price: 250000, days: 7, perSec: 0.4960, maxBuy: 1, videoKey: "vip2Video", thumbKey: "vip2Thumb", badgeColor: "from-emerald-500 to-teal-700" },
+    { id: 3, level: 3, name: "Hydro Core", price: 500000, days: 14, perSec: 0.4960, maxBuy: 1, videoKey: "vip3Video", thumbKey: "vip3Thumb", badgeColor: "from-cyan-500 to-blue-700" },
+    { id: 4, level: 4, name: "Quantum Rack", price: 1000000, days: 30, perSec: 0.5015, maxBuy: 2, videoKey: "vip4Video", thumbKey: "vip4Thumb", badgeColor: "from-purple-500 to-fuchsia-700" },
+    { id: 5, level: 5, name: "Hyper Node", price: 2500000, days: 60, perSec: 0.6751, maxBuy: 3, videoKey: "vip5Video", thumbKey: "vip5Thumb", badgeColor: "from-amber-400 to-orange-600" },
+    { id: 6, level: 6, name: "Titan Farm", price: 5000000, days: 90, perSec: 0.9645, maxBuy: 3, videoKey: "vip6Video", thumbKey: "vip6Thumb", badgeColor: "from-sky-400 to-indigo-600" },
+    { id: 7, level: 7, name: "Apex Datacenter", price: 12000000, days: 365, perSec: 1.5432, maxBuy: 5, videoKey: "vip7Video", thumbKey: "vip7Thumb", badgeColor: "from-cyan-300 to-blue-600" }
+  ];
+
+  const LIMITED_PERIOD_OPTIONS = [3, 7, 14, 30, 100, 365];
+  let selectedLimitedPeriod = "all";
+
+  const PRODUCTS_LIMITED = [
+    {
+      id: "lim-1",
+      code: "LIMITED #1",
+      name: "Arctic Matrix 100",
+      tag: "Belum Launching",
+      badgeColor: "from-sky-400 to-cyan-600",
+      desc: "Ruang dual-rack 100 GPU berpendingin presisi dengan efisiensi tinggi.",
+      thumbKey: "lim1Thumb",
+      periods: [
+        { days: 3, price: 150000, dailyPct: 1.8 },
+        { days: 7, price: 300000, dailyPct: 2.1 },
+        { days: 14, price: 550000, dailyPct: 2.4 },
+        { days: 30, price: 1000000, dailyPct: 2.8 },
+        { days: 100, price: 2500000, dailyPct: 3.3 },
+        { days: 365, price: 5000000, dailyPct: 3.8 }
+      ]
+    },
+    {
+      id: "lim-2",
+      code: "LIMITED #2",
+      name: "Glacier TripleCore",
+      tag: "Belum Launching",
+      badgeColor: "from-cyan-400 to-blue-600",
+      desc: "Klaster 3 rak pendingin udara dingin dengan monitoring hash real-time.",
+      thumbKey: "lim2Thumb",
+      periods: [
+        { days: 3, price: 250000, dailyPct: 2.0 },
+        { days: 7, price: 500000, dailyPct: 2.3 },
+        { days: 14, price: 900000, dailyPct: 2.6 },
+        { days: 30, price: 1500000, dailyPct: 3.0 },
+        { days: 100, price: 3500000, dailyPct: 3.5 },
+        { days: 365, price: 7500000, dailyPct: 4.0 }
+      ]
+    },
+    {
+      id: "lim-3",
+      code: "LIMITED #3",
+      name: "Neon HiveOS Pro",
+      tag: "Belum Launching",
+      badgeColor: "from-fuchsia-500 to-indigo-600",
+      desc: "Studio 5 rak GPU terintegrasi HiveOS untuk optimasi daya dan stabilitas.",
+      thumbKey: "lim3Thumb",
+      periods: [
+        { days: 3, price: 400000, dailyPct: 2.2 },
+        { days: 7, price: 800000, dailyPct: 2.5 },
+        { days: 14, price: 1500000, dailyPct: 2.8 },
+        { days: 30, price: 2500000, dailyPct: 3.2 },
+        { days: 100, price: 5500000, dailyPct: 3.7 },
+        { days: 365, price: 10000000, dailyPct: 4.3 }
+      ]
+    },
+    {
+      id: "lim-4",
+      code: "LIMITED #4",
+      name: "Obsidian Crimson X",
+      tag: "Belum Launching",
+      badgeColor: "from-rose-500 to-red-700",
+      desc: "Koridor dual-baris performa tinggi dengan proteksi termal industrial.",
+      thumbKey: "lim4Thumb",
+      periods: [
+        { days: 3, price: 600000, dailyPct: 2.4 },
+        { days: 7, price: 1200000, dailyPct: 2.7 },
+        { days: 14, price: 2200000, dailyPct: 3.0 },
+        { days: 30, price: 4000000, dailyPct: 3.4 },
+        { days: 100, price: 8500000, dailyPct: 4.0 },
+        { days: 365, price: 15000000, dailyPct: 4.6 }
+      ]
+    },
+    {
+      id: "lim-5",
+      code: "LIMITED #5",
+      name: "CyberVault Cathedral",
+      tag: "Belum Launching",
+      badgeColor: "from-amber-400 to-orange-600",
+      desc: "Aula flagship berkapasitas besar untuk kontrak hash jangka pendek hingga tahunan.",
+      thumbKey: "lim5Thumb",
+      periods: [
+        { days: 3, price: 1000000, dailyPct: 2.6 },
+        { days: 7, price: 2000000, dailyPct: 2.9 },
+        { days: 14, price: 3500000, dailyPct: 3.2 },
+        { days: 30, price: 6000000, dailyPct: 3.6 },
+        { days: 100, price: 12000000, dailyPct: 4.2 },
+        { days: 365, price: 25000000, dailyPct: 5.0 }
+      ]
+    }
+  ];
+
+  const VIP_TIERS = [
+    { vip: 0, target: 0, salary: 0 },
+    { vip: 1, target: 5, salary: 5000 },
+    { vip: 2, target: 10, salary: 10000 },
+    { vip: 3, target: 15, salary: 15000 },
+    { vip: 4, target: 20, salary: 20000 },
+    { vip: 5, target: 25, salary: 25000 },
+    { vip: 6, target: 30, salary: 30000 },
+    { vip: 7, target: 35, salary: 35000 },
+    { vip: 8, target: 40, salary: 40000 },
+    { vip: 9, target: 45, salary: 45000 },
+    { vip: 10, target: 50, salary: 50000 }
+  ];
+
+  const CHEST_TIERS = [
+    { chest: 1, req: 1, reward: 5000 },
+    { chest: 2, req: 3, reward: 10000 },
+    { chest: 3, req: 6, reward: 15000 },
+    { chest: 4, req: 10, reward: 20000 },
+    { chest: 5, req: 15, reward: 25000 }
+  ];
+
+  const SPIN_VALUES = [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000];
+  const SPIN_COLORS = ["#0284c7", "#0f172a", "#059669", "#1e293b", "#d97706", "#0f172a", "#7c3aed", "#1e293b", "#e11d48", "#0f172a"];
+
+  /* ==================== DEFAULT STATE ==================== */
+  const STORAGE_KEY = "rigpools_pro_v6_state";
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function nextSevenDayMidnight() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + 7);
+    return d.getTime();
+  }
+
+  function defaultState() {
+    return {
+      loggedIn: true,
+      lang: "id",
+      username: "Raka Pratama",
+      avatarDataUrl: "",
+      bankName: "BCA",
+      bankAcc: "8720491152",
+      bankHolder: "Raka Pratama",
+      depositBalance: 20000000, // Rp 20.000.000 initial simulation balance
+      withdrawBalance: 0,
+      homeVideoKey: "homeVideo",
+      homeThumbKey: "homeThumb",
+      ownedAssets: [], // { uid, productId, boughtAt, expiresAt, accrued }
+      purchaseCounts: {}, // { productId: count }
+      spinTickets: 0,
+      lastCheckinDate: "",
+      lastSalaryClaimDate: "",
+      lastWdDate: "",
+      mysteryClaimedWindows: {}, // { "YYYY-MM-DD_w1": true }
+      claimedChestsDate: todayKey(),
+      claimedChests: [], // [1,2,...]
+      vipCycleEndsAt: nextSevenDayMidnight(),
+      vipWeekStartTeam: 5,
+      vipDemotedLevels: 0,
+      team: [
+        { id: "m1", parentId: "root", name: "Bagas Mahendra", phone: "6281234560101", active: true, deposit: 500000 },
+        { id: "m2", parentId: "m1", name: "Nadia Putri", phone: "6281234560102", active: true, deposit: 250000 },
+        { id: "m3", parentId: "m2", name: "Fajar Nugroho", phone: "6281234560103", active: true, deposit: 250000 },
+        { id: "m4", parentId: "m3", name: "Citra Lestari", phone: "6281234560104", active: true, deposit: 100000 },
+        { id: "m5", parentId: "m4", name: "Yoga Aditya", phone: "6281234560105", active: true, deposit: 100000 },
+        { id: "m6", parentId: "m5", name: "Dina Amelia", phone: "6281234560106", active: true, deposit: 500000 },
+        { id: "m7", parentId: "root", name: "Siti Rahma", phone: "6281234560107", active: true, deposit: 1000000 },
+        { id: "m8", parentId: "m7", name: "Tania Kusuma", phone: "6281234560108", active: false, deposit: 0 }
+      ],
+      transactions: [
+        { id: "init1", type: "bonus", title: "Bonus Saldo Awal Simulasi", amount: 20000000, target: "Deposit", ts: Date.now() }
+      ],
+      simAllowWdAnytime: false,
+      simAllowMysteryAnytime: false,
+      activeTab: "beranda",
+      walletSubTab: "deposit",
+      prodSubTab: "vip",
+      activeAssetSlide: 0,
+      csPos: null,
+      wheelAngleDeg: 0,
+      lastSavedAt: Date.now()
+    };
+  }
+
+  let state = loadState();
+  let activeAssetSlide = 0;
+  let wheelAngleDeg = 0;
+  let wheelSpinning = false;
+  let cryptoPrices = [
+    { sym: "BTC", price: 96420, chg: 1.82 },
+    { sym: "ETH", price: 3418, chg: 2.15 },
+    { sym: "SOL", price: 214.6, chg: 4.08 },
+    { sym: "BNB", price: 712.4, chg: -0.42 },
+    { sym: "XRP", price: 2.38, chg: 3.12 },
+    { sym: "DOGE", price: 0.342, chg: 1.24 }
+  ];
+
+  /* ==================== TRIPLE-LAYER AUTO-SAVE (localStorage + IndexedDB + window.name) ==================== */
+  const IDB_NAME = "rigpools_pro_v6_idb";
+  const IDB_STORE = "kv";
+  let idbHandle = null;
+
+  function openIdb(cb) {
+    try {
+      if (!window.indexedDB) return cb(null);
+      if (idbHandle) return cb(idbHandle);
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = (e) => { idbHandle = e.target.result; cb(idbHandle); };
+      req.onerror = () => cb(null);
+    } catch (e) { cb(null); }
+  }
+
+  function mergeLoadedState(parsed) {
+    const base = defaultState();
+    if (!parsed || typeof parsed !== "object") return base;
+    const merged = Object.assign(base, parsed);
+    merged.purchaseCounts = Object.assign({}, base.purchaseCounts, parsed.purchaseCounts || {});
+    merged.mysteryClaimedWindows = Object.assign({}, parsed.mysteryClaimedWindows || {});
+    merged.ownedAssets = Array.isArray(parsed.ownedAssets) ? parsed.ownedAssets : [];
+    merged.claimedChests = Array.isArray(parsed.claimedChests) ? parsed.claimedChests : [];
+    const rawTeam = Array.isArray(parsed.team) && parsed.team.length ? parsed.team : base.team;
+    merged.team = rawTeam.map((m, idx) => ({
+      id: m.id || ("m_mig_" + idx),
+      parentId: m.parentId || "root",
+      name: m.name || "Member",
+      phone: m.phone || "628120000000",
+      active: !!m.active,
+      deposit: Number(m.deposit) || 0
+    }));
+    merged.transactions = Array.isArray(parsed.transactions) && parsed.transactions.length ? parsed.transactions : base.transactions;
+    return merged;
+  }
+
+  function applyOfflineProfit(st) {
+    try {
+      const now = Date.now();
+      const last = Number(st.lastSavedAt) || now;
+      if (now <= last) return;
+      st.ownedAssets.forEach((a) => {
+        const end = Math.min(now, a.expiresAt || now);
+        const start = Math.max(last, a.boughtAt || last);
+        if (end > start) {
+          const secs = (end - start) / 1000;
+          const p = PRODUCTS_VIP.find((x) => x.id === a.productId);
+          if (p && secs > 0) {
+            const gain = secs * p.perSec;
+            a.accrued = (Number(a.accrued) || 0) + gain;
+            st.withdrawBalance = (Number(st.withdrawBalance) || 0) + gain;
+          }
+        }
+      });
+      st.lastSavedAt = now;
+    } catch (e) {}
+  }
+
+  function loadState() {
+    let raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (!raw) {
+      try {
+        if (window.name && window.name.startsWith("RP6_STATE:")) {
+          raw = window.name.slice("RP6_STATE:".length);
+        }
+      } catch (e) {}
+    }
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        const st = mergeLoadedState(parsed);
+        applyOfflineProfit(st);
+        return st;
+      } catch (e) {}
+    }
+    return defaultState();
+  }
+
+  function saveState() {
+    state.lastSavedAt = Date.now();
+    state.activeAssetSlide = activeAssetSlide;
+    state.wheelAngleDeg = wheelAngleDeg;
+    let json = "";
+    try { json = JSON.stringify(state); } catch (e) { return; }
+
+    // Layer 1: localStorage (strip avatar only if quota is exceeded)
+    try {
+      localStorage.setItem(STORAGE_KEY, json);
+    } catch (e) {
+      try {
+        const slim = Object.assign({}, state, { avatarDataUrl: "" });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      } catch (e2) {}
+    }
+
+    // Layer 2: window.name fallback (survives refresh even in strict file:// contexts)
+    try {
+      if (json.length < 1500000) window.name = "RP6_STATE:" + json;
+    } catch (e) {}
+
+    // Layer 3: IndexedDB async backup (large quota, durable across reloads)
+    openIdb((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(json, STORAGE_KEY);
+      } catch (e) {}
+    });
+  }
+
+  function hydrateFromIdbIfNewer() {
+    openIdb((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+        req.onsuccess = () => {
+          if (!req.result) return;
+          try {
+            const idbParsed = JSON.parse(req.result);
+            const idbTs = Number(idbParsed.lastSavedAt) || 0;
+            const curTs = Number(state.lastSavedAt) || 0;
+            // Restore if IndexedDB holds newer data or current memory is fresh default without localStorage
+            let hasLs = false;
+            try { hasLs = !!localStorage.getItem(STORAGE_KEY); } catch (e) {}
+            if (!hasLs || idbTs > curTs + 500) {
+              state = mergeLoadedState(idbParsed);
+              applyOfflineProfit(state);
+              activeAssetSlide = state.activeAssetSlide || 0;
+              wheelAngleDeg = state.wheelAngleDeg || 0;
+              restoreUiState();
+              renderAll();
+              drawWheel();
+            }
+          } catch (e) {}
+        };
+      } catch (e) {}
+    });
+  }
+
+  /* ==================== HELPERS ==================== */
+  const fmtRp = (n) => "Rp " + Math.floor(Number(n) || 0).toLocaleString("id-ID");
+  const fmtRpDec = (n) => {
+    const val = Number(n) || 0;
+    const parts = val.toFixed(4).split(".");
+    return "Rp " + Number(parts[0]).toLocaleString("id-ID") + "," + parts[1];
+  };
+  const getProduct = (id) => PRODUCTS_VIP.find((p) => p.id === id);
+  const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.id[k] || k;
+
+  const DEPOSIT_COMM_RATES = { 1: 0.10, 2: 0.03, 3: 0.01, 4: 0.01, 5: 0.01 };
+  const RABAT_COMM_RATES = { 1: 0.05, 2: 0.04, 3: 0.03, 4: 0.02, 5: 0.01 };
+  const expandedNetNodes = new Set(["root", "m1", "m2", "m3", "m4", "m7"]);
+  let selectedNetLevelFilter = "all"; // "all" | 1 | 2 | 3 | 4 | 5
+
+  function getDirectChildren(parentId) {
+    return (Array.isArray(state.team) ? state.team : []).filter((m) => m && m.parentId === parentId);
+  }
+  function getMemberName(id) {
+    if (!id || id === "root") return `${state.username || "Anda"} (Anda)`;
+    const found = (Array.isArray(state.team) ? state.team : []).find((m) => m && m.id === id);
+    return found ? found.name : "-";
+  }
+  function getDescendantsWithLimit(rootId, maxDepth = 5) {
+    if (maxDepth <= 0) return [];
+    const res = [];
+    const visited = new Set([rootId]);
+    const queue = [];
+    getDirectChildren(rootId).forEach((m) => {
+      if (!visited.has(m.id)) {
+        visited.add(m.id);
+        queue.push({ member: m, relLevel: 1 });
+      }
+    });
+    while (queue.length > 0) {
+      const { member, relLevel } = queue.shift();
+      if (relLevel > maxDepth) continue; // Strictly respect maxDepth (relative to account root!)
+      res.push({ member, relLevel });
+      if (relLevel < maxDepth) {
+        getDirectChildren(member.id).forEach((child) => {
+          if (!visited.has(child.id)) {
+            visited.add(child.id);
+            queue.push({ member: child, relLevel: relLevel + 1 });
+          }
+        });
+      }
+    }
+    return res;
+  }
+  function getDescendantsMax5(rootId) {
+    return getDescendantsWithLimit(rootId, 5);
+  }
+  function getRelativeDepth(targetId, fromId = "root") {
+    const desc = getDescendantsMax5(fromId);
+    const found = desc.find((x) => x.member.id === targetId);
+    return found ? found.relLevel : null;
+  }
+  function activeTeamCount() {
+    // Only count active members within Level 1 to Level 5 of the logged-in user!
+    return getDescendantsMax5("root").filter((x) => x.member.active).length;
+  }
+  function getDepositCommRate(level) {
+    return level >= 1 && level <= 5 ? DEPOSIT_COMM_RATES[level] : 0;
+  }
+  function getRabatCommRate(level) {
+    return level >= 1 && level <= 5 ? RABAT_COMM_RATES[level] : 0;
+  }
+  function currentVipTier() {
+    const act = activeTeamCount();
+    let earnedIdx = 0;
+    for (let i = 0; i < VIP_TIERS.length; i++) {
+      if (act >= VIP_TIERS[i].target) earnedIdx = i;
+    }
+    const dem = Math.max(0, Number(state.vipDemotedLevels) || 0);
+    const effectiveIdx = Math.max(0, earnedIdx - dem);
+    return VIP_TIERS[effectiveIdx];
+  }
+
+  function updateVipCountdownText(now) {
+    if (!state.vipCycleEndsAt || isNaN(Number(state.vipCycleEndsAt))) {
+      state.vipCycleEndsAt = nextSevenDayMidnight();
+      saveState();
+    }
+    // Check 7-day cycle rollover & enforce weekly target
+    if (now >= Number(state.vipCycleEndsAt)) {
+      const curTeam = activeTeamCount();
+      const startTeam = Number(state.vipWeekStartTeam) || 0;
+      const newThisWeek = curTeam - startTeam;
+      const prevVip = currentVipTier();
+      if (newThisWeek <= 0 && prevVip.vip > 0) {
+        state.vipDemotedLevels = (Number(state.vipDemotedLevels) || 0) + 1;
+        const nextVip = currentVipTier();
+        logTx("system", `Reset 7 Hari: VIP ${prevVip.vip} → VIP ${nextVip.vip} (target mingguan tidak tercapai)`, 0, "Status VIP");
+        showToast(`Siklus 7 hari berakhir: level turun ke VIP ${nextVip.vip}.`, "amber");
+      } else {
+        showToast("Siklus 7 hari diperbarui! Pertahankan target mingguan Anda.", "cyan");
+      }
+      state.vipWeekStartTeam = curTeam;
+      state.vipCycleEndsAt = nextSevenDayMidnight();
+      saveState();
+      renderBalances();
+      renderVip();
+      renderBonus();
+    }
+    const rem = Math.max(0, Number(state.vipCycleEndsAt) - now);
+    const d = Math.floor(rem / 86400000);
+    const h = Math.floor((rem % 86400000) / 3600000);
+    const m = Math.floor((rem % 3600000) / 60000);
+    const sec = Math.floor((rem % 60000) / 1000);
+    const text = `${d}h ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    const vr = document.getElementById("vipResetCountdown");
+    if (vr) vr.textContent = text;
+    const bc = document.getElementById("bonusVipCountdown");
+    if (bc) bc.textContent = text;
+  }
+
+  /* ==================== CEREMONY CONFETTI + SPARK ENGINE ==================== */
+  let ceremonyParticles = [];
+  let ceremonyRaf = null;
+
+  function playCeremonyChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        const t0 = ctx.currentTime + idx * 0.08;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.11, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.45);
+      });
+    } catch (e) {}
+  }
+
+  function launchCeremony(intensity = 120) {
+    const cvs = document.getElementById("ceremonyCanvas");
+    const root = document.getElementById("appRoot");
+    if (!cvs || !root) return;
+    cvs.width = root.clientWidth || 480;
+    cvs.height = root.clientHeight || 800;
+    const colors = ["#fbbf24", "#fde047", "#22d3ee", "#10b981", "#f43f5e", "#a855f7", "#ffffff"];
+    const cx = cvs.width / 2;
+    const cy = cvs.height * 0.38;
+
+    for (let i = 0; i < intensity; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 9.5;
+      ceremonyParticles.push({
+        x: cx + (Math.random() - 0.5) * 60,
+        y: cy + (Math.random() - 0.5) * 30,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4.5,
+        w: 5 + Math.random() * 7,
+        h: 4 + Math.random() * 6,
+        color: colors[i % colors.length],
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.28,
+        life: 1,
+        decay: 0.008 + Math.random() * 0.008,
+        shape: Math.random() < 0.25 ? "circle" : "rect"
+      });
+    }
+    playCeremonyChime();
+    if (!ceremonyRaf) {
+      const ctx = cvs.getContext("2d");
+      const step = () => {
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        ceremonyParticles = ceremonyParticles.filter((p) => p.life > 0.02);
+        ceremonyParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22; // gravity
+          p.vx *= 0.985;
+          p.rot += p.vRot;
+          p.life -= p.decay;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === "circle") {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.w * 0.48, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          }
+          ctx.restore();
+        });
+        if (ceremonyParticles.length > 0) {
+          ceremonyRaf = requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+          ceremonyRaf = null;
+        }
+      };
+      ceremonyRaf = requestAnimationFrame(step);
+    }
+  }
+  function totalProfitPerSec() {
+    const now = Date.now();
+    return state.ownedAssets.reduce((sum, a) => {
+      if (a.expiresAt <= now) return sum;
+      const p = getProduct(a.productId);
+      return sum + (p ? p.perSec : 0);
+    }, 0);
+  }
+  function hasActiveProduct() {
+    const now = Date.now();
+    return state.ownedAssets.some((a) => a.expiresAt > now);
+  }
+  function logTx(type, title, amount, target) {
+    state.transactions.unshift({
+      id: "tx_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+      type, title, amount, target, ts: Date.now()
+    });
+    if (state.transactions.length > 60) state.transactions.pop();
+  }
+
+  function showToast(msg, tone = "cyan") {
+    const box = document.getElementById("toastBox");
+    const el = document.createElement("div");
+    const colors = {
+      cyan: "bg-cyan-600/95 text-white border border-cyan-300/40",
+      green: "bg-emerald-600/95 text-white border border-emerald-300/40",
+      amber: "bg-amber-500/95 text-slate-950 border border-amber-200/60",
+      red: "bg-rose-600/95 text-white border border-rose-300/40"
+    };
+    el.className = `toast-item ${colors[tone] || colors.cyan}`;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => { el.remove(); }, 2800);
+  }
+
+  function openModal(html) {
+    const m = document.getElementById("genericModal");
+    document.getElementById("genericModalBody").innerHTML = html;
+    m.classList.add("open");
+  }
+  function closeModal() {
+    document.getElementById("genericModal").classList.remove("open");
+  }
+  document.getElementById("genericModal").addEventListener("click", (e) => {
+    if (e.target.id === "genericModal") closeModal();
+  });
+
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast("Tautan disalin!", "green")).catch(() => fallbackCopy(txt));
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+  function fallbackCopy(txt) {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast("Tautan disalin!", "green"); } catch (e) {}
+    ta.remove();
+  }
+
+  /* ==================== I18N APPLY ==================== */
+  function applyLang() {
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const k = el.getAttribute("data-i18n");
+      el.textContent = t(k);
+    });
+    document.getElementById("langCodeLabel").textContent = state.lang.toUpperCase();
+  }
+
+  /* ==================== RENDER TICKER ==================== */
+  function renderTicker() {
+    const items = cryptoPrices.map((c) => {
+      const cls = c.chg >= 0 ? "text-emerald-400" : "text-rose-400";
+      const sign = c.chg >= 0 ? "+" : "";
+      const pFmt = c.price >= 100 ? c.price.toLocaleString("en-US", { maximumFractionDigits: 2 }) : c.price.toFixed(3);
+      return `<span class="inline-flex items-center gap-1.5 mr-6"><strong class="text-amber-300">${c.sym}/USDT</strong><span>$${pFmt}</span><span class="${cls}">${sign}${c.chg.toFixed(2)}%</span></span>`;
+    }).join("");
+    document.getElementById("cryptoTicker").innerHTML = items + items;
+  }
+
+  /* ==================== RENDER HUD & BALANCES ==================== */
+  function renderBalances() {
+    document.getElementById("homeDepositBal").textContent = fmtRp(state.depositBalance);
+    document.getElementById("homeWdBal").textContent = fmtRpDec(state.withdrawBalance);
+    document.getElementById("walletDepositBal").textContent = fmtRp(state.depositBalance);
+    document.getElementById("walletWdBal").textContent = fmtRpDec(state.withdrawBalance);
+    document.getElementById("prodDepositBal").textContent = fmtRp(state.depositBalance);
+    document.getElementById("walletProfitRate").textContent = fmtRpDec(totalProfitPerSec());
+
+    const vip = currentVipTier();
+    document.getElementById("homeVipBadge").textContent = `VIP ${vip.vip}`;
+    document.getElementById("btnEditName").textContent = state.username;
+
+    const avImg = document.getElementById("homeAvatar");
+    const avPh = document.getElementById("homeAvatarPlaceholder");
+    if (state.avatarDataUrl) {
+      avImg.src = state.avatarDataUrl;
+      avImg.classList.remove("hidden");
+      avPh.classList.add("hidden");
+    } else {
+      avImg.classList.add("hidden");
+      avPh.classList.remove("hidden");
+      const initials = (state.username || "RP").split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+      avPh.textContent = initials || "RP";
+    }
+  }
+
+  function syncHomeVideo() {
+    const vid = document.getElementById("homeVideo");
+    const src = MEDIA[state.homeVideoKey] || MEDIA.homeVideo;
+    const poster = MEDIA[state.homeThumbKey] || MEDIA.homeThumb;
+    if (vid.getAttribute("data-src-key") !== state.homeVideoKey) {
+      vid.setAttribute("data-src-key", state.homeVideoKey);
+      vid.poster = poster;
+      vid.src = src;
+      vid.play().catch(() => {});
+    }
+  }
+
+  /* ==================== RENDER PRODUCTS ==================== */
+  function renderProducts() {
+    const vipWrap = document.getElementById("productVipList");
+    vipWrap.innerHTML = PRODUCTS_VIP.map((p) => {
+      const owned = state.purchaseCounts[p.id] || 0;
+      const soldOut = owned >= p.maxBuy;
+      return `
+      <div class="glass-panel rounded-3xl overflow-hidden shadow-xl">
+        <div class="product-hero-wrap">
+          <img src="${MEDIA[p.thumbKey]}" alt="${p.name}" loading="lazy" />
+          <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(2,6,20,0.2) 0%, transparent 45%, rgba(2,6,20,0.92) 100%);"></div>
+          <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black text-white bg-gradient-to-r ${p.badgeColor} shadow-lg">
+            LEVEL ${p.level}
+          </div>
+          <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/15 text-[10px] font-bold text-slate-200">
+            Beli: ${owned}/${p.maxBuy}x
+          </div>
+          <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-black text-white leading-tight">${p.name}</h3>
+              <div class="text-xs font-bold text-cyan-300 mt-0.5">Masa kontrak: ${p.days} hari</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[9.5px] uppercase tracking-wider text-slate-300 font-semibold">Profit / Detik</div>
+              <div class="text-base font-black text-emerald-400 tabular-nums">Rp ${p.perSec.toFixed(4).replace(".", ",")}</div>
+            </div>
+          </div>
+        </div>
+        <div class="p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Harga Sewa</div>
+            <div class="text-base font-black text-amber-300">${fmtRp(p.price)}</div>
+          </div>
+          <button data-buy-id="${p.id}" ${soldOut ? "disabled" : ""}
+            class="px-6 py-2.5 rounded-xl font-black text-xs shadow-lg transition active:scale-95 ${soldOut ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "grad-cyan text-white"}">
+            ${soldOut ? "Batas Tercapai" : "Beli Sekarang"}
+          </button>
+        </div>
+      </div>`;
+    }).join("");
+
+    vipWrap.querySelectorAll("[data-buy-id]").forEach((btn) => {
+      btn.addEventListener("click", () => openBuyConfirm(Number(btn.getAttribute("data-buy-id"))));
+    });
+
+    renderLimitedProducts();
+  }
+
+  function calcLimitedMetrics(period) {
+    const dailyProfit = Math.round(period.price * (period.dailyPct / 100));
+    const perSec = dailyProfit / 86400;
+    const totalProfit = dailyProfit * period.days;
+    const roiPct = period.dailyPct * period.days;
+    return { dailyProfit, perSec, totalProfit, roiPct };
+  }
+
+  function openLimitedPreview(prodId, days) {
+    const p = PRODUCTS_LIMITED.find((x) => x.id === prodId);
+    if (!p) return;
+    const per = p.periods.find((x) => x.days === days);
+    if (!per) return;
+    const m = calcLimitedMetrics(per);
+
+    openModal(`
+      <div class="space-y-3">
+        <div class="relative w-full rounded-2xl overflow-hidden border border-cyan-400/40 shadow-2xl" style="aspect-ratio: 9 / 16; max-height: 360px;">
+          <img src="${MEDIA[p.thumbKey]}" alt="${p.name}" class="w-full h-full object-cover object-center" />
+          <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-black text-white bg-gradient-to-r ${p.badgeColor} shadow-lg">${p.code}</div>
+          <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-amber-500/90 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-lg">Segera Hadir</div>
+          <div class="absolute inset-x-0 bottom-0 p-3" style="background: linear-gradient(180deg, transparent 0%, rgba(2,6,20,0.92) 100%);">
+            <h3 class="text-base font-black text-white">${p.name}</h3>
+            <p class="text-[11px] text-cyan-200 font-bold">Paket Sewa ${per.days} Hari • Belum Launching</p>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 text-xs space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-400">Status Produk</span><span class="font-black text-amber-300">Segera Hadir</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Periode Sewa</span><span class="font-bold text-cyan-300">${per.days} Hari</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Estimasi Harga Sewa</span><span class="font-black text-amber-300 tabular-nums">${fmtRp(per.price)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Profit / Hari (${per.dailyPct.toFixed(1).replace(".", ",")}%)</span><span class="font-bold text-emerald-400 tabular-nums">${fmtRp(m.dailyProfit)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Profit / Detik</span><span class="font-bold text-emerald-300 tabular-nums">Rp ${m.perSec.toFixed(4).replace(".", ",")}</span></div>
+          <div class="flex justify-between border-t border-slate-800 pt-1.5"><span class="text-slate-300 font-semibold">Total Estimasi Profit</span><span class="font-black text-emerald-400 tabular-nums">${fmtRp(m.totalProfit)} (${m.roiPct.toFixed(1).replace(".", ",")}%)</span></div>
+        </div>
+        <button disabled class="w-full py-2.5 rounded-xl bg-slate-800 border border-amber-400/30 text-amber-300/80 font-black text-xs cursor-not-allowed">
+          Segera Hadir — Belum Launching
+        </button>
+      </div>
+    `);
+  }
+
+  function renderLimitedProducts() {
+    const limWrap = document.getElementById("productLimitedList");
+    if (!limWrap) return;
+
+    const filterBtns = [
+      { key: "all", label: "Semua (6)" },
+      ...LIMITED_PERIOD_OPTIONS.map((d) => ({ key: String(d), label: `${d} Hari` }))
+    ];
+
+    const filterBarHtml = `
+      <div class="glass-panel rounded-2xl p-2.5 space-y-2 border border-amber-400/25">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-black text-white">Limited Time Series</div>
+            <div class="text-[10px] text-amber-300 font-semibold">5 Rig Baru • Belum Launching (Segera Hadir)</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[9.5px] font-black uppercase tracking-wider shrink-0">Segera Hadir</span>
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+          ${filterBtns.map((b) => {
+            const active = selectedLimitedPeriod === b.key;
+            return `<button type="button" data-lim-period="${b.key}" class="limited-period-pill px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold border ${active ? "grad-cyan text-white border-cyan-300/60 shadow" : "bg-slate-900/90 text-slate-300 border-slate-700/80"}">${b.label}</button>`;
+          }).join("")}
+        </div>
+      </div>
+    `;
+
+    const cardsHtml = PRODUCTS_LIMITED.map((p) => {
+      const visiblePeriods = selectedLimitedPeriod === "all"
+        ? p.periods
+        : p.periods.filter((per) => String(per.days) === selectedLimitedPeriod);
+      const gridCols = visiblePeriods.length === 1 ? "grid-cols-1" : "grid-cols-2";
+
+      return `
+      <div class="glass-panel rounded-3xl overflow-hidden shadow-2xl border border-slate-700/70">
+        <div class="limited-hero-wrap">
+          <img src="${MEDIA[p.thumbKey]}" alt="${p.name}" loading="lazy" />
+          <div class="absolute inset-x-0 bottom-0 h-28 pointer-events-none" style="background: linear-gradient(180deg, transparent 0%, rgba(2,6,20,0.88) 72%, rgba(2,6,20,0.96) 100%);"></div>
+          <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black text-white bg-gradient-to-r ${p.badgeColor} shadow-lg tracking-wide">
+            ${p.code}
+          </div>
+          <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-950/85 border border-amber-400/70 text-amber-300 text-[10px] font-black uppercase tracking-wider shadow-lg">
+            Segera Hadir
+          </div>
+          <div class="absolute bottom-3 left-3 right-3">
+            <h3 class="text-lg font-black text-white leading-tight drop-shadow">${p.name}</h3>
+            <p class="text-[11px] text-slate-200/95 mt-0.5 leading-snug drop-shadow">${p.desc}</p>
+          </div>
+        </div>
+        <div class="p-3 space-y-2.5 bg-slate-950/60">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="font-bold uppercase tracking-wider text-cyan-300">Pilih Periode Sewa (Terpisah)</span>
+            <span class="text-amber-300 font-semibold">Belum Launching</span>
+          </div>
+          <div class="grid ${gridCols} gap-2">
+            ${visiblePeriods.map((per) => {
+              const m = calcLimitedMetrics(per);
+              return `
+              <div data-lim-preview="${p.id}" data-lim-days="${per.days}" role="button" tabindex="0"
+                class="limited-period-card rounded-2xl bg-slate-900/90 border border-slate-700/80 hover:border-cyan-400/60 p-2.5 flex flex-col justify-between gap-2 cursor-pointer">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 text-[10px] font-black">${per.days} Hari</span>
+                  <span class="text-[9.5px] font-black text-emerald-400 tabular-nums">${per.dailyPct.toFixed(1).replace(".", ",")}%/hr</span>
+                </div>
+                <div class="space-y-0.5">
+                  <div class="text-[9.5px] text-slate-400">Estimasi Harga</div>
+                  <div class="text-xs font-black text-amber-300 tabular-nums">${fmtRp(per.price)}</div>
+                </div>
+                <div class="space-y-0.5 border-t border-slate-800/90 pt-1.5">
+                  <div class="flex justify-between text-[9.5px]"><span class="text-slate-400">Profit/hr</span><span class="font-bold text-emerald-400 tabular-nums">${fmtRp(m.dailyProfit)}</span></div>
+                  <div class="flex justify-between text-[9.5px]"><span class="text-slate-400">Profit/dtk</span><span class="font-semibold text-emerald-300 tabular-nums">Rp ${m.perSec.toFixed(3).replace(".", ",")}</span></div>
+                  <div class="flex justify-between text-[9.5px]"><span class="text-slate-400">Total</span><span class="font-black text-white tabular-nums">${fmtRp(m.totalProfit)}</span></div>
+                </div>
+                <button type="button" disabled class="w-full py-1.5 rounded-lg bg-slate-800/95 border border-amber-400/25 text-amber-300/85 text-[9.5px] font-black uppercase tracking-wide cursor-not-allowed">
+                  Segera Hadir
+                </button>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+
+    limWrap.innerHTML = filterBarHtml + cardsHtml;
+
+    limWrap.querySelectorAll("[data-lim-period]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedLimitedPeriod = btn.getAttribute("data-lim-period");
+        renderLimitedProducts();
+      });
+    });
+
+    limWrap.querySelectorAll("[data-lim-preview]").forEach((card) => {
+      card.addEventListener("click", () => {
+        openLimitedPreview(card.getAttribute("data-lim-preview"), Number(card.getAttribute("data-lim-days")));
+      });
+    });
+  }
+
+  function openBuyConfirm(prodId) {
+    const p = getProduct(prodId);
+    if (!p) return;
+    const owned = state.purchaseCounts[p.id] || 0;
+    if (owned >= p.maxBuy) return showToast("Batas pembelian produk ini sudah tercapai!", "amber");
+    if (state.depositBalance < p.price) return showToast("Saldo deposit tidak mencukupi!", "red");
+
+    openModal(`
+      <div class="text-center space-y-3">
+        <div class="w-16 h-16 mx-auto rounded-2xl overflow-hidden border-2 border-cyan-400/60">
+          <img src="${MEDIA[p.thumbKey]}" class="w-full h-full object-cover" alt="${p.name}" />
+        </div>
+        <h3 class="text-lg font-black text-white">Konfirmasi Pembelian</h3>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 text-left text-xs space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-400">Produk</span><span class="font-bold text-white">${p.name} (LV ${p.level})</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Harga Sewa</span><span class="font-bold text-amber-300">${fmtRp(p.price)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Masa Kontrak</span><span class="font-bold text-cyan-300">${p.days} hari</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Profit / Detik</span><span class="font-bold text-emerald-400">Rp ${p.perSec.toFixed(4).replace(".", ",")}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Bonus Tiket</span><span class="font-bold text-amber-300">+1 Free Spin</span></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="mCancelBuy" class="py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Batal</button>
+          <button id="mConfirmBuy" class="py-2.5 rounded-xl grad-cyan text-white font-black text-xs shadow-lg">Konfirmasi</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("mCancelBuy").onclick = closeModal;
+    document.getElementById("mConfirmBuy").onclick = () => {
+      state.depositBalance -= p.price;
+      const now = Date.now();
+      state.ownedAssets.push({
+        uid: "asset_" + now + "_" + Math.floor(Math.random() * 9999),
+        productId: p.id,
+        boughtAt: now,
+        expiresAt: now + p.days * 24 * 3600 * 1000,
+        accrued: 0
+      });
+      state.purchaseCounts[p.id] = (state.purchaseCounts[p.id] || 0) + 1;
+      state.spinTickets += 1;
+      activeAssetSlide = state.ownedAssets.length - 1;
+      logTx("buy", `Sewa ${p.name} (LV ${p.level})`, -p.price, "Deposit");
+      saveState();
+      renderAll();
+      launchCeremony(130);
+      openModal(`
+        <div class="text-center space-y-3 py-2 ceremony-pop">
+          <div class="w-16 h-16 mx-auto rounded-full grad-emerald flex items-center justify-center shadow-lg shadow-emerald-500/30">
+            <svg class="w-9 h-9 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h3 class="text-xl font-black text-white">Pembelian Berhasil!</h3>
+          <p class="text-xs text-slate-300"><strong>${p.name}</strong> kini aktif di menu <strong>Aset</strong> dan Anda mendapatkan <strong>+1 Free Spin</strong> di menu Bonus.</p>
+          <button id="mGoAsset" class="w-full py-2.5 rounded-xl grad-cyan text-white font-black text-xs">Lihat Animasi Aset</button>
+          <button id="mCloseOk" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Tutup</button>
+        </div>
+      `);
+      document.getElementById("mCloseOk").onclick = closeModal;
+      document.getElementById("mGoAsset").onclick = () => { closeModal(); switchTab("aset"); };
+    };
+  }
+
+  /* ==================== RENDER ASSETS (FULL-SCREEN SWIPEABLE VIDEOS) ==================== */
+  function renderAssets() {
+    const wrap = document.getElementById("assetFullContainer");
+    const now = Date.now();
+    // Filter expired contracts automatically
+    const before = state.ownedAssets.length;
+    state.ownedAssets = state.ownedAssets.filter((a) => a.expiresAt > now);
+    if (state.ownedAssets.length !== before) saveState();
+
+    if (state.ownedAssets.length === 0) {
+      wrap.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center text-center p-6 gap-4" style="background: radial-gradient(circle at 50% 35%, #0e2249 0%, #030712 75%);">
+          <div class="w-20 h-20 rounded-3xl glass-panel flex items-center justify-center text-cyan-300">
+            <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-white">Belum Ada Aset Aktif</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-[260px]">Beli produk rig di katalog untuk menjalankan video animasi HD penuh dan menghasilkan profit per detik.</p>
+          </div>
+          <button id="btnGoBuyAsset" class="px-6 py-2.5 rounded-xl grad-cyan text-white font-black text-xs shadow-lg">Pilih Produk Mining</button>
+        </div>`;
+      const goBtn = document.getElementById("btnGoBuyAsset");
+      if (goBtn) goBtn.onclick = () => switchTab("produk");
+      return;
+    }
+
+    if (activeAssetSlide >= state.ownedAssets.length) activeAssetSlide = 0;
+    const asset = state.ownedAssets[activeAssetSlide];
+    const prod = getProduct(asset.productId);
+    const remMs = Math.max(0, asset.expiresAt - now);
+    const d = Math.floor(remMs / 86400000);
+    const h = Math.floor((remMs % 86400000) / 3600000);
+    const m = Math.floor((remMs % 3600000) / 60000);
+    const s = Math.floor((remMs % 60000) / 1000);
+    const isHome = state.homeVideoKey === prod.videoKey;
+
+    wrap.innerHTML = `
+      <video id="assetActiveVideo" class="bg-video-hd" src="${MEDIA[prod.videoKey]}" poster="${MEDIA[prod.thumbKey]}" autoplay loop muted playsinline preload="auto"></video>
+      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(2,6,20,0.72) 0%, transparent 25%, transparent 66%, rgba(2,6,20,0.92) 100%);"></div>
+
+      <!-- Top Overlay -->
+      <div class="relative z-10 p-3 flex items-center justify-between gap-2">
+        <div class="glass-hud rounded-2xl px-3 py-1.5 flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black text-white bg-gradient-to-r ${prod.badgeColor}">LV ${prod.level}</span>
+          <div>
+            <div class="text-xs font-black text-white leading-tight">${prod.name}</div>
+            <div class="text-[9.5px] text-emerald-300 font-semibold">Aktif &bull; ${activeAssetSlide + 1}/${state.ownedAssets.length}</div>
+          </div>
+        </div>
+        <button id="btnUseAsHome" class="px-3 py-1.5 rounded-full text-[10.5px] font-black border transition ${isHome ? "bg-emerald-500/30 border-emerald-400 text-emerald-200" : "glass-hud text-cyan-200 border-cyan-400/50 hover:bg-cyan-500/20"}">
+          ${isHome ? "&#10003; Dipakai di Beranda" : "Jadikan Beranda"}
+        </button>
+      </div>
+
+      <!-- Swipe Arrows -->
+      ${state.ownedAssets.length > 1 ? `
+        <button id="assetPrev" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full glass-hud text-white flex items-center justify-center active:scale-90 transition">&#10094;</button>
+        <button id="assetNext" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full glass-hud text-white flex items-center justify-center active:scale-90 transition">&#10095;</button>
+      ` : ""}
+
+      <!-- Bottom Profit & Countdown HUD -->
+      <div class="relative z-10 mt-auto p-3 space-y-2">
+        ${state.ownedAssets.length > 1 ? `
+          <div class="flex items-center justify-center gap-1.5">
+            ${state.ownedAssets.map((_, idx) => `<span class="h-1.5 rounded-full transition-all ${idx === activeAssetSlide ? "w-6 bg-cyan-400" : "w-1.5 bg-white/40"}"></span>`).join("")}
+          </div>
+          <div class="text-center text-[10px] text-slate-300">Geser kiri/kanan untuk berpindah aset</div>
+        ` : ""}
+        <div class="glass-hud rounded-2xl p-3 grid grid-cols-2 gap-3">
+          <div>
+            <div class="text-[9.5px] uppercase text-slate-300 font-semibold">Profit Aset Berjalan</div>
+            <div id="assetLiveProfit" class="text-sm font-black text-emerald-300 tabular-nums mt-0.5">${fmtRpDec(asset.accrued)}</div>
+            <div class="text-[9.5px] text-emerald-400/90 tabular-nums">+Rp ${prod.perSec.toFixed(4).replace(".", ",")} / detik</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[9.5px] uppercase text-slate-300 font-semibold">Sisa Kontrak</div>
+            <div id="assetCountdown" class="text-sm font-black text-amber-300 tabular-nums mt-0.5">${d}h ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</div>
+            <div class="text-[9.5px] text-slate-400">Otomatis berakhir</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const av = document.getElementById("assetActiveVideo");
+    if (av) av.play().catch(() => {});
+    const useBtn = document.getElementById("btnUseAsHome");
+    if (useBtn) useBtn.onclick = () => {
+      state.homeVideoKey = prod.videoKey;
+      state.homeThumbKey = prod.thumbKey;
+      saveState();
+      syncHomeVideo();
+      renderAssets();
+      showToast(`Visual ${prod.name} diterapkan ke Beranda!`, "green");
+    };
+    const prevBtn = document.getElementById("assetPrev");
+    const nextBtn = document.getElementById("assetNext");
+    if (prevBtn) prevBtn.onclick = () => { activeAssetSlide = (activeAssetSlide - 1 + state.ownedAssets.length) % state.ownedAssets.length; saveState(); renderAssets(); };
+    if (nextBtn) nextBtn.onclick = () => { activeAssetSlide = (activeAssetSlide + 1) % state.ownedAssets.length; saveState(); renderAssets(); };
+
+    // Touch swipe support
+    let sx = 0;
+    wrap.ontouchstart = (e) => { sx = e.touches[0].clientX; };
+    wrap.ontouchend = (e) => {
+      if (state.ownedAssets.length < 2) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 45) {
+        activeAssetSlide = dx < 0
+          ? (activeAssetSlide + 1) % state.ownedAssets.length
+          : (activeAssetSlide - 1 + state.ownedAssets.length) % state.ownedAssets.length;
+        saveState();
+        renderAssets();
+      }
+    };
+  }
+
+  /* ==================== RENDER WALLET ==================== */
+  function currentWdFeeRate() {
+    const day = new Date().getDay(); // 0=Sun, 6=Sat
+    return (day === 0 || day === 6) ? 15 : 10;
+  }
+  function isWdHours() {
+    const h = new Date().getHours();
+    return h >= 12 && h < 17;
+  }
+  function renderWallet() {
+    document.getElementById("wdBankName").textContent = state.bankName;
+    document.getElementById("wdBankAcc").textContent = state.bankAcc;
+    document.getElementById("wdBankHolder").textContent = state.bankHolder;
+    document.getElementById("simWdToggle").checked = !!state.simAllowWdAnytime;
+
+    const rate = currentWdFeeRate();
+    document.getElementById("wdFeeRateText").textContent = rate + "%";
+    const open = isWdHours();
+    const hb = document.getElementById("wdHoursBadge");
+    hb.textContent = open ? "Aktif (12:00-17:00)" : "Tutup (12:00-17:00)";
+    hb.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${open ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}`;
+    updateWdPreview();
+
+    const list = document.getElementById("txHistoryList");
+    if (!state.transactions.length) {
+      list.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Belum ada transaksi.</div>`;
+      return;
+    }
+    list.innerHTML = state.transactions.map((tx) => {
+      const pos = tx.amount >= 0;
+      const dt = new Date(tx.ts).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      return `
+        <div class="glass-panel rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${tx.title}</div>
+            <div class="text-[10px] text-slate-400">${dt} &bull; ${tx.target}</div>
+          </div>
+          <div class="text-xs font-black shrink-0 tabular-nums ${pos ? "text-emerald-400" : "text-rose-400"}">${pos ? "+" : ""}${fmtRp(tx.amount)}</div>
+        </div>`;
+    }).join("");
+  }
+  function updateWdPreview() {
+    const val = Number(document.getElementById("withdrawInput").value) || 0;
+    const rate = currentWdFeeRate();
+    const fee = val * (rate / 100);
+    const net = Math.max(0, val - fee);
+    document.getElementById("wdFeeAmtText").textContent = fmtRp(fee);
+    document.getElementById("wdNetText").textContent = fmtRp(net);
+  }
+
+  /* ==================== RENDER VIP ==================== */
+  function isSalaryClaimWindowOpen() {
+    const h = new Date().getHours();
+    return h >= 0 && h < 21;
+  }
+
+  function renderVip() {
+    const act = activeTeamCount();
+    const vip = currentVipTier();
+    document.getElementById("vipCurrentPill").textContent = `VIP ${vip.vip}`;
+    document.getElementById("vipActiveTeamCount").textContent = act;
+    document.getElementById("vipSalaryToday").textContent = fmtRp(vip.salary);
+
+    const claimedToday = state.lastSalaryClaimDate === todayKey();
+    const windowOpen = isSalaryClaimWindowOpen();
+    const canClaim = vip.salary > 0 && !claimedToday && windowOpen;
+    const btn = document.getElementById("btnVipClaimSalary");
+    btn.disabled = !canClaim;
+    if (claimedToday) {
+      btn.textContent = "Gaji Hari Ini Sudah Diklaim";
+    } else if (!windowOpen) {
+      btn.textContent = "Gaji Hari Ini Hangus (Lewat 21:00)";
+    } else if (vip.salary > 0) {
+      btn.textContent = `Klaim Gaji ${fmtRp(vip.salary)}`;
+    } else {
+      btn.textContent = "Belum Memenuhi Syarat VIP 1";
+    }
+    const winBanner = document.getElementById("vipSalaryWindowBanner");
+    if (winBanner) {
+      if (windowOpen) {
+        winBanner.className = "text-[10px] font-bold px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-emerald-200 text-center";
+        winBanner.textContent = "Jadwal klaim aktif: 00:00 – 21:00 (lewat 21:00 gaji hari ini hangus)";
+      } else {
+        winBanner.className = "text-[10px] font-bold px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-center";
+        winBanner.textContent = "Waktu klaim berakhir (> 21:00) • Gaji hari ini hangus, buka kembali pukul 00:00";
+      }
+    }
+
+    updateVipCountdownText(Date.now());
+    const wrap = document.getElementById("vipTierList");
+    wrap.innerHTML = VIP_TIERS.map((tier) => {
+      const unlocked = act >= tier.target;
+      const isCur = vip.vip === tier.vip;
+      const pct = tier.target === 0 ? 100 : Math.min(100, Math.round((act / tier.target) * 100));
+      return `
+        <div class="glass-panel rounded-2xl p-3 border ${isCur ? "border-amber-400/70" : "border-slate-800/80"}">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${unlocked ? "grad-gold text-slate-950" : "bg-slate-800 text-slate-400"}">VIP ${tier.vip}</span>
+              <span class="text-xs font-bold text-white">Target: ${tier.target} tim aktif</span>
+            </div>
+            <span class="text-xs font-black ${tier.salary > 0 ? "text-emerald-300" : "text-slate-400"}">${fmtRp(tier.salary)}/hari</span>
+          </div>
+          <div class="mt-2 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div class="h-full ${unlocked ? "bg-emerald-400" : "bg-cyan-400"}" style="width: ${pct}%"></div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  /* ==================== RENDER BONUS ==================== */
+  function activeMysteryWindow() {
+    const h = new Date().getHours();
+    if (h >= 9 && h < 12) return "w1";
+    if (h >= 15 && h < 17) return "w2";
+    if (h >= 19 && h < 21) return "w3";
+    return null;
+  }
+
+  function renderBonus() {
+    const vip = currentVipTier();
+    const salaryClaimed = state.lastSalaryClaimDate === todayKey();
+    document.getElementById("bonusSalaryVal").textContent = fmtRp(vip.salary);
+    const salaryWinOpen = isSalaryClaimWindowOpen();
+    const bSal = document.getElementById("btnBonusSalary");
+    bSal.disabled = vip.salary <= 0 || salaryClaimed || !salaryWinOpen;
+    if (salaryClaimed) {
+      bSal.textContent = "Diklaim";
+    } else if (!salaryWinOpen) {
+      bSal.textContent = "Hangus (>21:00)";
+    } else if (vip.salary > 0) {
+      bSal.textContent = "Klaim";
+    } else {
+      bSal.textContent = "Terkunci";
+    }
+
+    const checkinDone = state.lastCheckinDate === todayKey();
+    const hasProd = hasActiveProduct();
+    const bChk = document.getElementById("btnBonusCheckin");
+    bChk.disabled = checkinDone || !hasProd;
+    bChk.textContent = checkinDone ? "Sudah Absen" : (hasProd ? "Klaim Rp 200" : "Wajib Produk");
+
+    document.getElementById("spinTicketCount").textContent = state.spinTickets;
+    document.getElementById("btnSpinNow").disabled = wheelSpinning;
+
+    // Mystery Boxes
+    document.getElementById("simMysteryToggle").checked = !!state.simAllowMysteryAnytime;
+    const win = activeMysteryWindow();
+    const badge = document.getElementById("mysteryStatusBadge");
+    const mKey = `${todayKey()}_${win || "sim"}`;
+    const alreadyOpened = !!state.mysteryClaimedWindows[mKey];
+    const openAllowed = (win !== null || state.simAllowMysteryAnytime) && hasProd && !alreadyOpened;
+
+    badge.textContent = alreadyOpened ? "Sudah Diambil" : (win ? "Aktif Sekarang" : (state.simAllowMysteryAnytime ? "Simulasi Aktif" : "Tutup"));
+    badge.className = `px-2 py-0.5 rounded-full text-[9.5px] font-bold ${openAllowed ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}`;
+
+    const grid = document.getElementById("mysteryGrid");
+    grid.innerHTML = [1, 2, 3, 4, 5, 6].map((idx) => `
+      <button data-mbox="${idx}" class="mystery-box-anim rounded-2xl p-3 bg-gradient-to-br from-indigo-900/80 to-slate-900 border border-cyan-400/35 flex flex-col items-center gap-1 hover:border-amber-400 transition active:scale-95 ${openAllowed ? "" : "opacity-60"}">
+        <svg class="w-9 h-9 text-amber-300 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20 7h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-5.12-2.12L12 4.76l-.88-.88A3 3 0 0 0 6 6c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v2h20V9a2 2 0 0 0-2-2zM8 6a1 1 0 0 1 1.71-.71L11 6.59V7H8V6zm8 1h-3v-.41l1.29-1.3A1 1 0 0 1 16 6v1zM3 13v6a2 2 0 0 0 2 2h6v-8H3zm10 0v8h6a2 2 0 0 0 2-2v-6h-8z"/>
+        </svg>
+        <span class="text-[10px] font-black text-cyan-200">Kotak #${idx}</span>
+      </button>
+    `).join("");
+    grid.querySelectorAll("[data-mbox]").forEach((btn) => {
+      btn.onclick = () => {
+        if (!hasActiveProduct()) return showToast("Harus memiliki produk aktif untuk membuka Kotak Misteri!", "amber");
+        if (!win && !state.simAllowMysteryAnytime) return showToast("Kotak Misteri dibuka jam 09-12, 15-17, & 19-21!", "amber");
+        if (state.mysteryClaimedWindows[mKey]) return showToast("Anda sudah mengambil bonus kotak misteri pada periode ini!", "amber");
+        // Random between 187 and 400 (max hidden from UI)
+        const prize = Math.floor(Math.random() * (400 - 187 + 1)) + 187;
+        state.mysteryClaimedWindows[mKey] = true;
+        state.depositBalance += prize;
+        logTx("bonus", `Bonus Kotak Misteri #${btn.getAttribute("data-mbox")}`, prize, "Deposit");
+        saveState();
+        renderAll();
+        launchCeremony(110);
+        openModal(`
+          <div class="text-center space-y-3 py-2 ceremony-pop">
+            <div class="text-5xl">&#127873;</div>
+            <h3 class="text-xl font-black text-white">Selamat!</h3>
+            <p class="text-xs text-slate-300">Anda mendapatkan bonus Kotak Misteri sebesar</p>
+            <div class="text-3xl font-black text-amber-300">${fmtRp(prize)}</div>
+            <div class="text-[11px] text-emerald-300">Masuk ke Saldo Deposit</div>
+            <button id="mOkBox" class="w-full py-2.5 rounded-xl grad-cyan text-white font-black text-xs">Tutup</button>
+          </div>
+        `);
+        document.getElementById("mOkBox").onclick = closeModal;
+      };
+    });
+
+    // Reset chests daily at 00:00
+    if (state.claimedChestsDate !== todayKey()) {
+      state.claimedChestsDate = todayKey();
+      state.claimedChests = [];
+      saveState();
+    }
+    const invites = activeTeamCount();
+    document.getElementById("chestInviteCount").textContent = invites;
+    const cList = document.getElementById("chestList");
+    cList.innerHTML = CHEST_TIERS.map((c) => {
+      const done = state.claimedChests.includes(c.chest);
+      const ready = invites >= c.req && !done;
+      return `
+        <div class="rounded-xl p-2.5 bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center ${ready ? "chest-ready" : ""}" id="chestIcon-${c.chest}">
+              <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor"><path d="M4 10h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9zm1-5h14a2 2 0 0 1 2 2v2H3V7a2 2 0 0 1 2-2zm6 7v3h2v-3h-2z"/></svg>
+            </div>
+            <div>
+              <div class="text-xs font-black text-white">Peti ${c.chest} &bull; ${fmtRp(c.reward)}</div>
+              <div class="text-[10px] text-slate-400">Undang ${c.req} orang aktif (${Math.min(invites, c.req)}/${c.req})</div>
+            </div>
+          </div>
+          <button data-chest="${c.chest}" ${ready ? "" : "disabled"}
+            class="px-3.5 py-2 rounded-xl text-[11px] font-black transition ${done ? "bg-slate-800 text-emerald-400 cursor-not-allowed" : (ready ? "grad-gold text-slate-950 shadow active:scale-95" : "bg-slate-800 text-slate-500 cursor-not-allowed")}">
+            ${done ? "Dibuka" : (ready ? "Buka Peti" : "Terkunci")}
+          </button>
+        </div>`;
+    }).join("");
+    cList.querySelectorAll("[data-chest]").forEach((btn) => {
+      btn.onclick = () => {
+        const num = Number(btn.getAttribute("data-chest"));
+        const tier = CHEST_TIERS.find((x) => x.chest === num);
+        if (!tier || state.claimedChests.includes(num)) return;
+        const icon = document.getElementById(`chestIcon-${num}`);
+        if (icon) icon.classList.add("chest-opening");
+        setTimeout(() => {
+          state.claimedChests.push(num);
+          state.depositBalance += tier.reward;
+          logTx("bonus", `Bonus Peti Undangan #${num}`, tier.reward, "Deposit");
+          saveState();
+          renderAll();
+          launchCeremony(140);
+          openModal(`
+            <div class="text-center space-y-3 py-2 ceremony-pop">
+              <div class="text-5xl">&#128230;</div>
+              <h3 class="text-xl font-black text-white">Peti ${num} Terbuka!</h3>
+              <div class="text-3xl font-black text-amber-300">${fmtRp(tier.reward)}</div>
+              <div class="text-[11px] text-emerald-300">Masuk ke Saldo Deposit</div>
+              <button id="mOkChest" class="w-full py-2.5 rounded-xl grad-gold text-slate-950 font-black text-xs">Mantap!</button>
+            </div>
+          `);
+          document.getElementById("mOkChest").onclick = closeModal;
+        }, 550);
+      };
+    });
+  }
+
+  /* ==================== SPIN WHEEL (EXACT RIGGED ALIGNMENT) ==================== */
+  function drawWheel() {
+    const canvas = document.getElementById("wheelCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const r = cx - 6;
+    const slice = (Math.PI * 2) / SPIN_VALUES.length;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < SPIN_VALUES.length; i++) {
+      // Slice 0 starts centered at -90deg (top pointer!) when angle = 0
+      const start = -Math.PI / 2 - slice / 2 + i * slice;
+      const end = start + slice;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, end);
+      ctx.closePath();
+      ctx.fillStyle = SPIN_COLORS[i];
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.2)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + slice / 2);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 28px Inter, sans-serif";
+      ctx.fillText(SPIN_VALUES[i].toLocaleString("id-ID"), r - 28, 10);
+      ctx.restore();
+    }
+  }
+
+  function spinWheelAction() {
+    if (wheelSpinning) return;
+    if (state.spinTickets <= 0) {
+      return showToast("Tiket Spin habis! Beli produk untuk mendapatkan +1 Free Spin.", "amber");
+    }
+    wheelSpinning = true;
+    state.spinTickets -= 1;
+    saveState();
+    document.getElementById("spinTicketCount").textContent = state.spinTickets;
+
+    // Rigged strictly to 1.000 (idx 0), 2.000 (idx 1), or 3.000 (idx 2)
+    const targetIdx = Math.floor(Math.random() * 3);
+    const winningPrize = SPIN_VALUES[targetIdx];
+    const sliceDeg = 360 / SPIN_VALUES.length; // 36 deg per slice
+    // To put slice targetIdx EXACTLY under the top pointer (0 deg):
+    const desiredMod = (360 - targetIdx * sliceDeg) % 360;
+    const currentMod = ((wheelAngleDeg % 360) + 360) % 360;
+    const deltaMod = (desiredMod - currentMod + 360) % 360;
+    const fullSpins = 360 * 12; // Super fast spin!
+    wheelAngleDeg += fullSpins + deltaMod;
+
+    const canvas = document.getElementById("wheelCanvas");
+    canvas.style.transition = "transform 4.2s cubic-bezier(0.12, 0.92, 0.14, 1)";
+    canvas.style.transform = `rotate(${wheelAngleDeg}deg)`;
+
+    setTimeout(() => {
+      wheelSpinning = false;
+      state.depositBalance += winningPrize;
+      logTx("bonus", "Hadiah Free Spin Wheel", winningPrize, "Deposit");
+      saveState();
+      renderBalances();
+      renderBonus();
+      launchCeremony(140);
+      openModal(`
+        <div class="text-center space-y-3 py-2 ceremony-pop">
+          <div class="text-5xl">&#127921;</div>
+          <h3 class="text-xl font-black text-white">Hasil Spin Wheel!</h3>
+          <p class="text-xs text-slate-300">Jarum berhenti tepat di angka:</p>
+          <div class="text-3xl font-black text-amber-300">${fmtRp(winningPrize)}</div>
+          <div class="text-[11px] text-emerald-300">Masuk ke Saldo Deposit</div>
+          <button id="mOkSpin" class="w-full py-2.5 rounded-xl grad-gold text-slate-950 font-black text-xs">Ambil Hadiah</button>
+        </div>
+      `);
+      document.getElementById("mOkSpin").onclick = closeModal;
+    }, 4350);
+  }
+
+  /* ==================== RENDER NETWORK ==================== */
+  function renderNetwork() {
+    const visibleFromRoot = getDescendantsMax5("root");
+    const act = visibleFromRoot.filter((x) => x.member.active).length;
+    document.getElementById("teamSummaryBadge").textContent = `${act} Aktif / ${visibleFromRoot.length} Tim (L1–L5)`;
+
+    // Count members per level relative to the logged-in user (root)
+    const levelBuckets = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+    visibleFromRoot.forEach((entry) => {
+      if (entry.relLevel >= 1 && entry.relLevel <= 5) {
+        levelBuckets[entry.relLevel].push(entry.member);
+      }
+    });
+
+    // Render compact level filter pills (Semua + L1..L5)
+    const filterBar = document.getElementById("teamLevelFilter");
+    if (filterBar) {
+      const pills = [
+        { key: "all", label: "Semua", count: visibleFromRoot.length },
+        { key: "1", label: "L1", count: levelBuckets[1].length },
+        { key: "2", label: "L2", count: levelBuckets[2].length },
+        { key: "3", label: "L3", count: levelBuckets[3].length },
+        { key: "4", label: "L4", count: levelBuckets[4].length },
+        { key: "5", label: "L5", count: levelBuckets[5].length }
+      ];
+      filterBar.innerHTML = pills.map((p) => {
+        const active = String(selectedNetLevelFilter) === p.key;
+        const lvlCls = active
+          ? "bg-cyan-500/25 border-cyan-400 text-cyan-200"
+          : "bg-slate-900/80 border-slate-800 text-slate-400 hover:text-slate-200";
+        return `
+          <button type="button" data-net-filter="${p.key}"
+            class="py-1.5 px-1 rounded-xl border text-center transition active:scale-95 ${lvlCls}">
+            <div class="text-[10px] font-black leading-tight">${p.label}</div>
+            <div class="text-[9px] font-semibold opacity-85 tabular-nums">${p.count} org</div>
+          </button>`;
+      }).join("");
+      filterBar.querySelectorAll("[data-net-filter]").forEach((btn) => {
+        btn.onclick = () => {
+          const val = btn.getAttribute("data-net-filter");
+          selectedNetLevelFilter = val === "all" ? "all" : Number(val);
+          renderNetwork();
+        };
+      });
+    }
+
+    const list = document.getElementById("teamMemberList");
+
+    // Strictly recursive tree: every node displays its TRUE level relative to YOU (root) from L1 down to L5.
+    // Level 6+ members are never shown or counted in your L1–L5 tree.
+    function renderNodeList(parentId, relLevel, maxDepthLeft) {
+      if (maxDepthLeft <= 0 || relLevel > 5) return "";
+      const children = getDirectChildren(parentId);
+      if (!children.length) return "";
+      return children.map((m) => {
+        const remainingDepth = maxDepthLeft - 1;
+        const subDesc = remainingDepth > 0 ? getDescendantsWithLimit(m.id, remainingDepth) : [];
+        const subCount = subDesc.length;
+        const directSubCount = remainingDepth > 0 ? getDirectChildren(m.id).length : 0;
+        const isExp = expandedNetNodes.has(m.id);
+        const depPct = Math.round(getDepositCommRate(relLevel) * 100);
+        const rabPct = Math.round(getRabatCommRate(relLevel) * 100);
+        const inviterName = getMemberName(m.parentId);
+        return `
+          <div>
+            <div class="glass-panel rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+              <button type="button" ${subCount > 0 ? `data-toggle-node="${m.id}"` : `data-focus-member="${m.id}"`} class="min-w-0 flex-1 text-left flex items-start gap-1.5">
+                <span class="mt-0.5 w-4 h-4 rounded-md bg-slate-800/90 border border-slate-700 flex items-center justify-center text-[9px] text-cyan-300 shrink-0">
+                  ${subCount > 0 ? (isExp ? "&#9662;" : "&#9656;") : "&bull;"}
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center flex-wrap gap-1">
+                    <span class="text-xs font-black text-white truncate">${m.name}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-black net-lvl-${relLevel}">L${relLevel}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[8.5px] font-bold ${m.active ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">${m.active ? "Aktif" : "Belum Beli"}</span>
+                  </div>
+                  <div class="text-[10px] font-mono text-slate-400 mt-0.5">+${m.phone} &bull; <span class="text-amber-300/90">Dep ${depPct}%</span> / <span class="text-cyan-300/90">Rabat ${rabPct}%</span></div>
+                  <div class="text-[9.5px] text-slate-400/90 mt-0.5">Upline: <span class="text-slate-300 font-semibold">${inviterName}</span>${relLevel > 1 ? ` &bull; <span class="text-cyan-300/80">Level ${relLevel} Anda</span>` : ""}</div>
+                  ${subCount > 0 ? `<div class="text-[9.5px] text-cyan-300/85 mt-0.5">${subCount} downline di L${relLevel + 1}${subCount > directSubCount ? `–L${Math.min(5, relLevel + Math.max(...subDesc.map((d) => d.relLevel)))}` : ""} (${isExp ? "tutup" : "buka"})</div>` : (relLevel === 5 ? `<div class="text-[9px] text-amber-300/75 mt-0.5">Batas akhir komisi (Level 5 Anda)</div>` : "")}
+                </div>
+              </button>
+              <a href="https://wa.me/${m.phone}" target="_blank" rel="noopener noreferrer"
+                class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold hover:bg-emerald-500/30 transition">
+                Chat WA
+              </a>
+            </div>
+            ${isExp && subCount > 0 ? `
+              <div class="net-children">
+                ${renderNodeList(m.id, relLevel + 1, remainingDepth)}
+              </div>
+            ` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    if (selectedNetLevelFilter !== "all") {
+      const targetLvl = Number(selectedNetLevelFilter);
+      const items = levelBuckets[targetLvl] || [];
+      const depPct = Math.round(getDepositCommRate(targetLvl) * 100);
+      const rabPct = Math.round(getRabatCommRate(targetLvl) * 100);
+      const actLvl = items.filter((m) => m.active).length;
+      list.innerHTML = `
+        <div class="rounded-2xl p-3 bg-slate-900/85 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-black net-lvl-${targetLvl}">Level ${targetLvl} Anda</span>
+              <span class="text-[10.5px] text-slate-300 font-semibold">${actLvl} Aktif / ${items.length} Total</span>
+            </div>
+            <span class="text-[10px] text-slate-400">Dep <strong class="text-amber-300">${depPct}%</strong> / Rabat <strong class="text-cyan-300">${rabPct}%</strong></span>
+          </div>
+          ${items.length === 0 ? `
+            <div class="text-center text-xs text-slate-400 py-5">Belum ada downline di Level ${targetLvl} Anda.</div>
+          ` : `
+            <div class="space-y-1.5">
+              ${items.map((m) => {
+                const inviterName = getMemberName(m.parentId);
+                const subCountWithin5 = getDescendantsWithLimit(m.id, 5 - targetLvl).length;
+                return `
+                  <div class="glass-panel rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+                    <button type="button" data-focus-member="${m.id}" class="min-w-0 flex-1 text-left">
+                      <div class="flex items-center flex-wrap gap-1">
+                        <span class="text-xs font-black text-white truncate">${m.name}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-black net-lvl-${targetLvl}">L${targetLvl}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[8.5px] font-bold ${m.active ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">${m.active ? "Aktif" : "Belum Beli"}</span>
+                      </div>
+                      <div class="text-[10px] font-mono text-slate-400 mt-0.5">+${m.phone}</div>
+                      <div class="text-[9.5px] text-slate-400 mt-0.5">Diundang oleh: <strong class="text-slate-200">${inviterName}</strong>${subCountWithin5 > 0 ? ` &bull; <span class="text-cyan-300">${subCountWithin5} tim di bawah (s.d. L5)</span>` : ""}</div>
+                    </button>
+                    <a href="https://wa.me/${m.phone}" target="_blank" rel="noopener noreferrer"
+                      class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold hover:bg-emerald-500/30 transition">
+                      Chat WA
+                    </a>
+                  </div>`;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    } else {
+      const rootExpanded = expandedNetNodes.has("root");
+      list.innerHTML = `
+        <div class="rounded-2xl p-3 bg-gradient-to-r from-cyan-950/90 to-slate-900/90 border border-cyan-400/40">
+          <button type="button" data-toggle-node="root" class="w-full flex items-center justify-between gap-2 text-left">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full grad-cyan text-white font-black text-xs flex items-center justify-center">${(state.username || "RP").slice(0,2).toUpperCase()}</span>
+              <div>
+                <div class="text-xs font-black text-white">${state.username} <span class="text-[10px] font-semibold text-cyan-300">(Anda)</span></div>
+                <div class="text-[10px] text-slate-300">Tim aktif Level 1–5: <strong class="text-emerald-300">${act} orang</strong></div>
+              </div>
+            </div>
+            <span class="text-xs font-black text-cyan-300">${rootExpanded ? "&#9662; Tutup" : "&#9656; Buka"}</span>
+          </button>
+          ${rootExpanded ? `<div class="net-children">${renderNodeList("root", 1, 5)}</div>` : ""}
+        </div>
+        <div class="text-[10px] text-slate-400 px-1 leading-relaxed">
+          Seluruh badge <strong class="text-slate-200">L1–L5</strong> di atas adalah level relatif dari <strong class="text-cyan-300">akun Anda</strong>. Jika L1 mengundang anggota baru maka menjadi <strong class="text-cyan-300">L2 Anda</strong>, L2 mengundang menjadi <strong class="text-blue-300">L3 Anda</strong>, dan seterusnya hingga batas <strong class="text-amber-300">L5</strong>.
+        </div>
+      `;
+    }
+
+    list.querySelectorAll("[data-toggle-node]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-toggle-node");
+        if (expandedNetNodes.has(id)) expandedNetNodes.delete(id);
+        else expandedNetNodes.add(id);
+        renderNetwork();
+      };
+    });
+    list.querySelectorAll("[data-focus-member]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-focus-member");
+        expandedNetNodes.add("root");
+        const target = state.team.find((x) => x.id === id);
+        if (target) {
+          const targetRootLvl = getRelativeDepth(id, "root") || 1;
+          const remainingForYou = Math.max(0, 5 - targetRootLvl);
+          const descWithinYour5 = remainingForYou > 0 ? getDescendantsWithLimit(id, remainingForYou) : [];
+          const byYourLvl = {};
+          descWithinYour5.forEach(({ member, relLevel }) => {
+            const yourLvl = targetRootLvl + relLevel;
+            if (!byYourLvl[yourLvl]) byYourLvl[yourLvl] = [];
+            byYourLvl[yourLvl].push({ member, relToTarget: relLevel });
+          });
+          openModal(`
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h3 class="text-base font-black text-white truncate">${target.name}</h3>
+                    <span class="px-1.5 py-0.5 rounded text-[9.5px] font-black net-lvl-${targetRootLvl}">L${targetRootLvl} Anda</span>
+                  </div>
+                  <p class="text-[10.5px] text-slate-400 mt-0.5">Diundang oleh: <strong class="text-slate-200">${getMemberName(target.parentId)}</strong></p>
+                </div>
+                <span class="shrink-0 px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">${descWithinYour5.length} Tim (s.d. L5 Anda)</span>
+              </div>
+              ${descWithinYour5.length === 0 ? `<div class="text-center text-xs text-slate-400 py-5">${targetRootLvl >= 5 ? `${target.name} berada di batas akhir Level 5 Anda. Downline di bawahnya (Level 6+) tidak masuk tampilan maupun komisi Anda.` : `Belum memiliki downline di dalam jaringan Level 1–5 Anda.`}</div>` : `
+                <div class="space-y-2 max-h-[52vh] overflow-y-auto">
+                  ${Object.keys(byYourLvl).sort((a,b) => Number(a)-Number(b)).map((yourLvlStr) => {
+                    const yourLvl = Number(yourLvlStr);
+                    return `
+                    <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="text-[10px] font-black net-lvl-${yourLvl} inline-block px-2 py-0.5 rounded">Level ${yourLvl} Anda</div>
+                        <span class="text-[9.5px] text-slate-400">Dep ${Math.round(getDepositCommRate(yourLvl)*100)}% / Rabat ${Math.round(getRabatCommRate(yourLvl)*100)}%</span>
+                      </div>
+                      ${byYourLvl[yourLvlStr].map(({ member: cm, relToTarget }) => `
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                          <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${cm.name}</div>
+                            <div class="text-[10px] font-mono text-slate-400">+${cm.phone} &bull; ${cm.active ? '<span class="text-emerald-300">Aktif</span>' : 'Belum Beli'} &bull; <span class="text-slate-500">L${relToTarget} ${target.name}</span></div>
+                          </div>
+                          <a href="https://wa.me/${cm.phone}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">Chat WA</a>
+                        </div>
+                      `).join("")}
+                    </div>`;
+                  }).join("")}
+                </div>
+              `}
+              <button id="mCloseNetModal" class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Tutup</button>
+            </div>
+          `);
+          document.getElementById("mCloseNetModal").onclick = closeModal;
+        }
+      };
+    });
+  }
+
+  /* ==================== SWITCH TAB ==================== */
+  function switchTab(name, skipSave) {
+    if (!document.getElementById(`tab-${name}`)) name = "beranda";
+    if (!skipSave) { state.activeTab = name; saveState(); }
+    document.querySelectorAll(".tab-page").forEach((p) => p.classList.remove("active"));
+    document.getElementById(`tab-${name}`).classList.add("active");
+    document.querySelectorAll("#bottomNav .nav-btn").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === name);
+    });
+    if (name === "beranda") syncHomeVideo();
+    if (name === "aset") renderAssets();
+    if (name === "dompet") renderWallet();
+    if (name === "vip") renderVip();
+    if (name === "produk") renderProducts();
+    if (name === "bonus") { renderBonus(); drawWheel(); }
+    if (name === "jaringan") renderNetwork();
+  }
+
+  function renderAll() {
+    applyLang();
+    renderBalances();
+    syncHomeVideo();
+    renderProducts();
+    renderWallet();
+    renderVip();
+    renderBonus();
+    renderNetwork();
+    const activeTab = document.querySelector("#bottomNav .nav-btn.active")?.getAttribute("data-tab");
+    if (activeTab === "aset") renderAssets();
+  }
+
+  /* ==================== DRAGGABLE FLOATING CS ==================== */
+  (function initCsDrag() {
+    const fab = document.getElementById("csFab");
+    const root = document.getElementById("appRoot");
+    let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
+
+    function onStart(cx, cy) {
+      dragging = true; moved = false;
+      const r = fab.getBoundingClientRect();
+      const pr = root.getBoundingClientRect();
+      origL = r.left - pr.left;
+      origT = r.top - pr.top;
+      startX = cx; startY = cy;
+      fab.style.right = "auto"; fab.style.bottom = "auto";
+      fab.style.left = origL + "px"; fab.style.top = origT + "px";
+    }
+    function onMove(cx, cy) {
+      if (!dragging) return;
+      const dx = cx - startX, dy = cy - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      const maxL = root.clientWidth - fab.offsetWidth - 6;
+      const maxT = root.clientHeight - fab.offsetHeight - 74;
+      const nl = Math.max(6, Math.min(maxL, origL + dx));
+      const nt = Math.max(6, Math.min(maxT, origT + dy));
+      fab.style.left = nl + "px";
+      fab.style.top = nt + "px";
+    }
+    function onEnd() {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) {
+        openCsModal();
+      } else {
+        state.csPos = { left: fab.style.left, top: fab.style.top };
+        saveState();
+      }
+    }
+
+    fab.addEventListener("mousedown", (e) => { onStart(e.clientX, e.clientY); });
+    window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+    window.addEventListener("mouseup", onEnd);
+    fab.addEventListener("touchstart", (e) => { const t0 = e.touches[0]; onStart(t0.clientX, t0.clientY); }, { passive: true });
+    fab.addEventListener("touchmove", (e) => { if (!dragging) return; const t0 = e.touches[0]; onMove(t0.clientX, t0.clientY); e.preventDefault(); }, { passive: false });
+    fab.addEventListener("touchend", onEnd);
+  })();
+
+  function openCsModal() {
+    openModal(`
+      <div class="space-y-3 text-center">
+        <div class="w-14 h-14 mx-auto rounded-full grad-cyan flex items-center justify-center shadow-lg">
+          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M4 12v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2z"/><path d="M20 12v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2z"/><circle cx="12" cy="11.5" r="3.2"/></svg>
+        </div>
+        <h3 class="text-lg font-black text-white">Layanan Pelanggan (CS)</h3>
+        <p class="text-[11px] text-slate-400">Pilih saluran resmi untuk terhubung langsung dengan tim RigPools Pro.</p>
+        <div class="space-y-2 text-left">
+          <a href="https://wa.me/62817815601" target="_blank" rel="noopener noreferrer"
+            class="flex items-center justify-between p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/25 transition">
+            <div>
+              <div class="text-xs font-black">WhatsApp CS</div>
+              <div class="text-[11px] font-mono">0817815601</div>
+            </div>
+            <span class="text-sm font-black">&#8594;</span>
+          </a>
+          <a href="https://t.me/guruharadea" target="_blank" rel="noopener noreferrer"
+            class="flex items-center justify-between p-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 hover:bg-sky-500/25 transition">
+            <div>
+              <div class="text-xs font-black">Telegram CS</div>
+              <div class="text-[11px] font-mono">@guruharadea</div>
+            </div>
+            <span class="text-sm font-black">&#8594;</span>
+          </a>
+          <a href="https://chat.whatsapp.com/BQy5lSLACbF1enBs7ESBdp?s=sw&p=a&iam=2" target="_blank" rel="noopener noreferrer"
+            class="flex items-center justify-between p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 hover:bg-amber-500/25 transition">
+            <div>
+              <div class="text-xs font-black">Grup Komunitas WhatsApp</div>
+              <div class="text-[11px]">Gabung diskusi member</div>
+            </div>
+            <span class="text-sm font-black">&#8594;</span>
+          </a>
+        </div>
+        <button id="mCloseCs" class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs mt-1">Tutup</button>
+      </div>
+    `);
+    document.getElementById("mCloseCs").onclick = closeModal;
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  document.querySelectorAll("#bottomNav .nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+  });
+
+  // Language switcher
+  document.getElementById("btnLang").addEventListener("click", () => {
+    openModal(`
+      <div class="space-y-2.5">
+        <h3 class="text-base font-black text-white text-center">Pilih Bahasa / Language</h3>
+        <button data-setlang="id" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-left flex justify-between items-center ${state.lang === "id" ? "grad-cyan text-white" : "bg-slate-800 text-slate-200"}"><span>&#127470;&#127465; Bahasa Indonesia</span><span>ID</span></button>
+        <button data-setlang="en" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-left flex justify-between items-center ${state.lang === "en" ? "grad-cyan text-white" : "bg-slate-800 text-slate-200"}"><span>&#127468;&#127463; English</span><span>EN</span></button>
+        <button data-setlang="zh" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-left flex justify-between items-center ${state.lang === "zh" ? "grad-cyan text-white" : "bg-slate-800 text-slate-200"}"><span>&#127464;&#127475; 中文 (Mandarin)</span><span>ZH</span></button>
+      </div>
+    `);
+    document.querySelectorAll("[data-setlang]").forEach((b) => {
+      b.onclick = () => {
+        state.lang = b.getAttribute("data-setlang");
+        saveState();
+        applyLang();
+        closeModal();
+      };
+    });
+  });
+
+  // Edit username
+  document.getElementById("btnEditName").addEventListener("click", () => {
+    openModal(`
+      <div class="space-y-3">
+        <h3 class="text-base font-black text-white">Ubah Nama Pengguna</h3>
+        <input id="editNameInp" type="text" value="${state.username.replace(/"/g, '&quot;')}" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="mCancelN" class="py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Batal</button>
+          <button id="mSaveN" class="py-2.5 rounded-xl grad-cyan text-white text-xs font-black">Simpan</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("mCancelN").onclick = closeModal;
+    document.getElementById("mSaveN").onclick = () => {
+      const v = document.getElementById("editNameInp").value.trim();
+      if (v) { state.username = v; saveState(); renderBalances(); showToast("Nama diperbarui!", "green"); }
+      closeModal();
+    };
+  });
+
+  // Upload profile avatar
+  document.getElementById("avatarUpload").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxSide = 256;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const cw = Math.max(1, Math.round(img.width * scale));
+          const ch = Math.max(1, Math.round(img.height * scale));
+          const cvs = document.createElement("canvas");
+          cvs.width = cw; cvs.height = ch;
+          cvs.getContext("2d").drawImage(img, 0, 0, cw, ch);
+          state.avatarDataUrl = cvs.toDataURL("image/jpeg", 0.82);
+        } catch (err) {
+          state.avatarDataUrl = reader.result;
+        }
+        saveState();
+        renderBalances();
+        showToast("Foto profil berhasil diunggah & tersimpan!", "green");
+      };
+      img.onerror = () => {
+        state.avatarDataUrl = reader.result;
+        saveState();
+        renderBalances();
+        showToast("Foto profil berhasil diunggah!", "green");
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Logout
+  document.getElementById("btnLogout").addEventListener("click", () => {
+    openModal(`
+      <div class="text-center space-y-3">
+        <h3 class="text-base font-black text-white">Keluar dari Aplikasi?</h3>
+        <p class="text-xs text-slate-400">Anda akan kembali ke layar masuk awal untuk mengatur ulang nama atau rekening tujuan.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="mCancelOut" class="py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Batal</button>
+          <button id="mConfirmOut" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-black">Keluar</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("mCancelOut").onclick = closeModal;
+    document.getElementById("mConfirmOut").onclick = () => {
+      closeModal();
+      document.getElementById("authName").value = state.username;
+      document.getElementById("authBank").value = state.bankName;
+      document.getElementById("authAccNum").value = state.bankAcc;
+      document.getElementById("authAccHolder").value = state.bankHolder;
+      document.getElementById("authScreen").classList.add("open");
+    };
+  });
+  document.getElementById("btnAuthStart").addEventListener("click", () => {
+    const n = document.getElementById("authName").value.trim();
+    const b = document.getElementById("authBank").value;
+    const a = document.getElementById("authAccNum").value.trim();
+    const h = document.getElementById("authAccHolder").value.trim();
+    if (!n || !a || !h) return showToast("Lengkapi semua kolom rekening!", "amber");
+    state.username = n; state.bankName = b; state.bankAcc = a; state.bankHolder = h;
+    saveState();
+    document.getElementById("authScreen").classList.remove("open");
+    renderAll();
+    showToast(`Selamat datang kembali, ${n}!`, "green");
+  });
+
+  // Wallet sub-tabs
+  document.querySelectorAll(".wallet-sub-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-wtab");
+      state.walletSubTab = target;
+      saveState();
+      document.querySelectorAll(".wallet-sub-btn").forEach((b) => {
+        b.className = "wallet-sub-btn py-2 rounded-lg text-xs font-bold text-slate-300 transition";
+      });
+      btn.className = "wallet-sub-btn py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition";
+      ["deposit", "withdraw", "history"].forEach((k) => {
+        document.getElementById(`wpanel-${k}`).classList.toggle("hidden", k !== target);
+      });
+    });
+  });
+
+  document.querySelectorAll(".quick-dep").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.getElementById("depositInput").value = b.getAttribute("data-amt");
+    });
+  });
+  document.getElementById("btnDoDeposit").addEventListener("click", () => {
+    const amt = Number(document.getElementById("depositInput").value) || 0;
+    if (amt < 100000) return showToast("Minimal deposit adalah Rp 100.000!", "amber");
+    state.depositBalance += amt;
+    logTx("deposit", "Deposit via QRIS RigPools", amt, "Deposit");
+    saveState();
+    document.getElementById("depositInput").value = "";
+    renderBalances(); renderWallet();
+    showToast(`Deposit ${fmtRp(amt)} berhasil masuk!`, "green");
+  });
+
+  document.getElementById("withdrawInput").addEventListener("input", updateWdPreview);
+  document.getElementById("simWdToggle").addEventListener("change", (e) => {
+    state.simAllowWdAnytime = e.target.checked;
+    saveState();
+  });
+  document.getElementById("btnEditBank").addEventListener("click", () => {
+    openModal(`
+      <div class="space-y-2.5">
+        <h3 class="text-base font-black text-white">Ubah Rekening Penarikan</h3>
+        <select id="ebBank" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+          ${["BCA","BRI","BNI","Mandiri","SeaBank","DANA","OVO","GoPay"].map((x) => `<option ${state.bankName===x?"selected":""} value="${x}">${x}</option>`).join("")}
+        </select>
+        <input id="ebAcc" type="text" value="${state.bankAcc}" placeholder="Nomor Rekening" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+        <input id="ebHol" type="text" value="${state.bankHolder}" placeholder="Nama Pemilik" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="mCancelB" class="py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Batal</button>
+          <button id="mSaveB" class="py-2.5 rounded-xl grad-cyan text-white text-xs font-black">Simpan</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("mCancelB").onclick = closeModal;
+    document.getElementById("mSaveB").onclick = () => {
+      state.bankName = document.getElementById("ebBank").value;
+      state.bankAcc = document.getElementById("ebAcc").value.trim() || state.bankAcc;
+      state.bankHolder = document.getElementById("ebHol").value.trim() || state.bankHolder;
+      saveState(); renderWallet(); closeModal(); showToast("Rekening diperbarui!", "green");
+    };
+  });
+  document.getElementById("btnDoWithdraw").addEventListener("click", () => {
+    const amt = Number(document.getElementById("withdrawInput").value) || 0;
+    if (amt < 100000) return showToast("Minimal penarikan adalah Rp 100.000!", "amber");
+    if (state.lastWdDate === todayKey()) return showToast("Maksimal penarikan 1x per hari!", "amber");
+    if (!isWdHours() && !state.simAllowWdAnytime) return showToast("Penarikan aktif pukul 12:00 – 17:00 WIB!", "amber");
+    if (state.withdrawBalance < amt) return showToast("Saldo penarikan tidak mencukupi!", "red");
+    const rate = currentWdFeeRate();
+    const fee = amt * (rate / 100);
+    const net = amt - fee;
+    state.withdrawBalance -= amt;
+    state.lastWdDate = todayKey();
+    logTx("withdraw", `Penarikan ke ${state.bankName} (Admin ${rate}%)`, -amt, `Diterima ${fmtRp(net)}`);
+    saveState();
+    document.getElementById("withdrawInput").value = "";
+    renderBalances(); renderWallet();
+    showToast(`Penarikan diproses! Diterima bersih ${fmtRp(net)}.`, "green");
+  });
+
+  // Product sub-tabs
+  document.querySelectorAll(".prod-sub-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-ptab");
+      state.prodSubTab = target;
+      saveState();
+      document.querySelectorAll(".prod-sub-btn").forEach((b) => {
+        b.className = "prod-sub-btn py-2 rounded-lg text-xs font-bold text-slate-300 transition";
+      });
+      btn.className = "prod-sub-btn py-2 rounded-lg text-xs font-bold grad-cyan text-white transition";
+      document.getElementById("productVipList").classList.toggle("hidden", target !== "vip");
+      document.getElementById("productLimitedList").classList.toggle("hidden", target !== "limited");
+    });
+  });
+
+  // Claim Daily Salary (VIP + Bonus share same claim)
+  function claimDailySalary() {
+    const vip = currentVipTier();
+    if (!isSalaryClaimWindowOpen()) {
+      return showToast("Gaji harian hari ini sudah hangus (batas klaim pukul 21:00). Buka kembali pukul 00:00.", "red");
+    }
+    if (vip.salary <= 0) return showToast("Belum memenuhi syarat minimal 5 tim aktif (VIP 1).", "amber");
+    if (state.lastSalaryClaimDate === todayKey()) return showToast("Gaji harian sudah diklaim hari ini.", "amber");
+    state.lastSalaryClaimDate = todayKey();
+    state.withdrawBalance += vip.salary;
+    logTx("bonus", `Gaji Harian VIP ${vip.vip}`, vip.salary, "Penarikan");
+    saveState(); renderAll();
+    launchCeremony(120);
+    openModal(`
+      <div class="text-center space-y-3 py-2 ceremony-pop">
+        <div class="text-5xl">&#127881;</div>
+        <h3 class="text-xl font-black text-white">Gaji VIP ${vip.vip} Diklaim!</h3>
+        <div class="text-3xl font-black text-amber-300">${fmtRp(vip.salary)}</div>
+        <div class="text-[11px] text-emerald-300">Berhasil masuk ke Saldo Penarikan</div>
+        <button id="mOkSal" class="w-full py-2.5 rounded-xl grad-gold text-slate-950 font-black text-xs">Luar Biasa!</button>
+      </div>
+    `);
+    document.getElementById("mOkSal").onclick = closeModal;
+  }
+  document.getElementById("btnVipClaimSalary").addEventListener("click", claimDailySalary);
+  document.getElementById("btnBonusSalary").addEventListener("click", claimDailySalary);
+
+  // Daily Check-in
+  document.getElementById("btnBonusCheckin").addEventListener("click", () => {
+    if (!hasActiveProduct()) return showToast("Wajib memiliki produk aktif untuk absen harian!", "amber");
+    if (state.lastCheckinDate === todayKey()) return showToast("Sudah absen hari ini!", "amber");
+    state.lastCheckinDate = todayKey();
+    state.depositBalance += 200;
+    logTx("bonus", "Absen Harian", 200, "Deposit");
+    saveState(); renderAll();
+    launchCeremony(70);
+    showToast("Absen berhasil! +Rp 200 masuk Saldo Deposit.", "green");
+  });
+
+  document.getElementById("btnSpinNow").addEventListener("click", spinWheelAction);
+  document.getElementById("simMysteryToggle").addEventListener("change", (e) => {
+    state.simAllowMysteryAnytime = e.target.checked;
+    saveState(); renderBonus();
+  });
+
+  // Copy ref & simulate invite
+  document.getElementById("btnCopyRef").addEventListener("click", () => {
+    copyText(document.getElementById("refLinkText").textContent);
+  });
+  document.getElementById("btnSimInvite").addEventListener("click", () => {
+    const parentOpts = [
+      { id: "root", label: `${state.username} (Anda → jadi L1)` },
+      ...getDescendantsMax5("root").map(({ member, relLevel }) => ({
+        id: member.id,
+        label: `${member.name} (L${relLevel} Anda → jadi L${relLevel + 1}${relLevel + 1 > 5 ? " [Tanpa Komisi]" : ""})`
+      }))
+    ];
+    openModal(`
+      <div class="space-y-3">
+        <h3 class="text-base font-black text-white">Simulasi Tambah Anggota Tim</h3>
+        <div>
+          <label class="text-[11px] text-slate-300 font-semibold">Nama Anggota Baru</label>
+          <input id="simInvName" type="text" value="${["Arif Wijaya","Rina Marlina","Hendra Gunawan","Putri Aulia","Dewi Kartika","Agus Setiawan","Maya Sari","Rizky Ramadhan","Lestari Indah","Galih Pratama"][Math.floor(Math.random()*10)]}" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-300 font-semibold">Diundang Oleh (Upline)</label>
+          <select id="simInvParent" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+            ${parentOpts.map((o) => `<option value="${o.id}">${o.label}</option>`).join("")}
+          </select>
+        </div>
+        <div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-xl p-2">
+          Batas komisi deposit &amp; rabat hanya sampai <strong>Level 5</strong>. Anggota di <strong>Level 6+</strong> tidak masuk tampilan, target VIP, maupun komisi.
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="mCancelSimInv" class="py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Batal</button>
+          <button id="mDoSimInv" class="py-2 rounded-xl grad-cyan text-white text-xs font-black">Tambahkan</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("mCancelSimInv").onclick = closeModal;
+    document.getElementById("mDoSimInv").onclick = () => {
+      const name = document.getElementById("simInvName").value.trim() || ("Member #" + (state.team.length + 1));
+      const parentId = document.getElementById("simInvParent").value;
+      const newId = "m_" + Date.now();
+      const phone = "62812" + Math.floor(10000000 + Math.random() * 89999999);
+      const dep = 100000;
+      const oldVip = currentVipTier().vip;
+      state.team.push({ id: newId, parentId, name, phone, active: true, deposit: dep });
+      if (parentId !== "root") expandedNetNodes.add(parentId);
+      expandedNetNodes.add("root");
+
+      const relLvl = getRelativeDepth(newId, "root"); // null if > Level 5!
+      const commRate = relLvl ? getDepositCommRate(relLvl) : 0;
+      const comm = dep * commRate;
+      if (relLvl && relLvl <= 5) {
+        if (state.vipDemotedLevels > 0) state.vipDemotedLevels = Math.max(0, state.vipDemotedLevels - 1);
+        state.withdrawBalance += comm;
+        logTx("bonus", `Komisi Deposit L${relLvl} (${Math.round(commRate*100)}%) dari ${name}`, comm, "Penarikan");
+      }
+      const newVip = currentVipTier().vip;
+      saveState(); closeModal(); renderAll();
+
+      // Build exact upline commission chain (strictly stops at Level 5)
+      const chainRows = [];
+      let curParentId = parentId;
+      let hop = 1;
+      while (curParentId) {
+        const upMember = curParentId === "root"
+          ? { name: state.username + " (Anda)" }
+          : state.team.find((x) => x.id === curParentId);
+        if (!upMember) break;
+        const rate = hop <= 5 ? getDepositCommRate(hop) : 0;
+        const rabat = hop <= 5 ? getRabatCommRate(hop) : 0;
+        chainRows.push({
+          hop,
+          name: upMember.name,
+          ratePct: Math.round(rate * 100),
+          rabatPct: Math.round(rabat * 100),
+          amt: dep * rate
+        });
+        if (curParentId === "root") break;
+        curParentId = upMember.parentId;
+        hop++;
+      }
+
+      const chainHtml = `
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 text-left text-[10.5px] space-y-1 max-h-40 overflow-y-auto">
+          <div class="font-bold text-slate-300 mb-1">Distribusi Komisi (Deposit ${fmtRp(dep)}):</div>
+          ${chainRows.map((r) => `
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate ${r.hop <= 5 ? "text-white" : "text-slate-500"}">L${r.hop} &rarr; ${r.name}</span>
+              <span class="shrink-0 font-bold ${r.hop <= 5 ? "text-emerald-300" : "text-rose-400"}">
+                ${r.hop <= 5 ? `${r.ratePct}% (${fmtRp(r.amt)})` : "0% (Batas L5)"}
+              </span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      if (!relLvl) {
+        openModal(`
+          <div class="text-center space-y-3 py-2">
+            <h3 class="text-base font-black text-amber-300">Level 6+ Tidak Mendapat Komisi</h3>
+            <p class="text-[11px] text-slate-300"><strong>${name}</strong> berada di luar batas 5 level dari Anda (tidak tampil &amp; tidak masuk target VIP Anda).</p>
+            ${chainHtml}
+            <button id="mOkChain6" class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Mengerti</button>
+          </div>
+        `);
+        document.getElementById("mOkChain6").onclick = closeModal;
+      } else if (newVip > oldVip) {
+        launchCeremony(180);
+        openModal(`
+          <div class="text-center space-y-3 py-2 ceremony-pop">
+            <div class="text-5xl">&#128081;</div>
+            <h3 class="text-xl font-black text-amber-300">Naik ke VIP ${newVip}!</h3>
+            <p class="text-xs text-slate-300">${name} masuk di Level ${relLvl} (+${fmtRp(comm)}) &amp; level keanggotaan Anda naik!</p>
+            <button id="mOkVipUp" class="w-full py-2.5 rounded-xl grad-gold text-slate-950 font-black text-xs">Mantap!</button>
+          </div>
+        `);
+        document.getElementById("mOkVipUp").onclick = closeModal;
+      } else {
+        launchCeremony(70);
+        openModal(`
+          <div class="text-center space-y-3 py-2 ceremony-pop">
+            <h3 class="text-base font-black text-emerald-300">${name} Masuk Level ${relLvl}!</h3>
+            <p class="text-[11px] text-slate-300">Komisi Deposit Anda: <strong class="text-amber-300">+${fmtRp(comm)}</strong> (masuk Saldo Penarikan)</p>
+            ${chainHtml}
+            <button id="mOkChain" class="w-full py-2.5 rounded-xl grad-cyan text-white font-black text-xs">Selesai</button>
+          </div>
+        `);
+        document.getElementById("mOkChain").onclick = closeModal;
+      }
+    };
+  });
+
+  /* ==================== RESTORE UI STATE ON LOAD ==================== */
+  function restoreUiState() {
+    activeAssetSlide = Number(state.activeAssetSlide) || 0;
+    wheelAngleDeg = Number(state.wheelAngleDeg) || 0;
+
+    // Restore floating CS button position
+    if (state.csPos && state.csPos.left && state.csPos.top) {
+      const fab = document.getElementById("csFab");
+      if (fab) {
+        fab.style.right = "auto"; fab.style.bottom = "auto";
+        fab.style.left = state.csPos.left; fab.style.top = state.csPos.top;
+      }
+    }
+
+    // Restore wallet sub-tab
+    if (state.walletSubTab) {
+      document.querySelectorAll(".wallet-sub-btn").forEach((b) => {
+        const isAct = b.getAttribute("data-wtab") === state.walletSubTab;
+        b.className = isAct
+          ? "wallet-sub-btn py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition"
+          : "wallet-sub-btn py-2 rounded-lg text-xs font-bold text-slate-300 transition";
+      });
+      ["deposit", "withdraw", "history"].forEach((k) => {
+        const el = document.getElementById(`wpanel-${k}`);
+        if (el) el.classList.toggle("hidden", k !== state.walletSubTab);
+      });
+    }
+
+    // Restore product sub-tab
+    if (state.prodSubTab) {
+      document.querySelectorAll(".prod-sub-btn").forEach((b) => {
+        const isAct = b.getAttribute("data-ptab") === state.prodSubTab;
+        b.className = isAct
+          ? "prod-sub-btn py-2 rounded-lg text-xs font-bold grad-cyan text-white transition"
+          : "prod-sub-btn py-2 rounded-lg text-xs font-bold text-slate-300 transition";
+      });
+      const pv = document.getElementById("productVipList");
+      const pl = document.getElementById("productLimitedList");
+      if (pv) pv.classList.toggle("hidden", state.prodSubTab !== "vip");
+      if (pl) pl.classList.toggle("hidden", state.prodSubTab !== "limited");
+    }
+
+    // Restore last wheel rotation without animation flash
+    const wc = document.getElementById("wheelCanvas");
+    if (wc && wheelAngleDeg) {
+      wc.style.transition = "none";
+      wc.style.transform = `rotate(${wheelAngleDeg}deg)`;
+    }
+
+    // Always land directly on the Member Home account screen on refresh (never a random tab or modal)
+    const authEl = document.getElementById("authScreen");
+    if (authEl) authEl.classList.remove("open");
+    const genModal = document.getElementById("genericModal");
+    if (genModal) genModal.classList.remove("open");
+    switchTab("beranda", true);
+  }
+
+  /* ==================== REAL-TIME TIMERS ==================== */
+  renderTicker();
+  renderAll();
+  updateVipCountdownText(Date.now());
+  drawWheel();
+  restoreUiState();
+  hydrateFromIdbIfNewer();
+
+  // Save immediately before reload/tab close/hide
+  window.addEventListener("beforeunload", saveState);
+  window.addEventListener("pagehide", saveState);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveState();
+  });
+
+  // Profit ticking every 1 second + countdown updates
+  setInterval(() => {
+    const now = Date.now();
+    let changed = false;
+    state.ownedAssets.forEach((a) => {
+      if (a.expiresAt > now) {
+        const p = getProduct(a.productId);
+        if (p) {
+          a.accrued += p.perSec;
+          state.withdrawBalance += p.perSec;
+          changed = true;
+        }
+      }
+    });
+    if (changed) {
+      document.getElementById("homeWdBal").textContent = fmtRpDec(state.withdrawBalance);
+      document.getElementById("walletWdBal").textContent = fmtRpDec(state.withdrawBalance);
+    }
+
+    // Asset countdown update
+    const ac = document.getElementById("assetCountdown");
+    const ap = document.getElementById("assetLiveProfit");
+    if (ac && ap && state.ownedAssets[activeAssetSlide]) {
+      const a = state.ownedAssets[activeAssetSlide];
+      const rem = Math.max(0, a.expiresAt - now);
+      const d = Math.floor(rem / 86400000);
+      const h = Math.floor((rem % 86400000) / 3600000);
+      const m = Math.floor((rem % 3600000) / 60000);
+      const s = Math.floor((rem % 60000) / 1000);
+      ac.textContent = `${d}h ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      ap.textContent = fmtRpDec(a.accrued);
+    }
+
+    // VIP 7-day cycle timer (live seconds + rollover enforcement)
+    updateVipCountdownText(now);
+    const curHour = new Date(now).getHours();
+    if (window._lastSalaryHour !== undefined && window._lastSalaryHour !== curHour) {
+      if (curHour === 21 || curHour === 0) { renderVip(); renderBonus(); }
+    }
+    window._lastSalaryHour = curHour;
+  }, 1000);
+
+  // Subtle live crypto ticker updates every 4s
+  setInterval(() => {
+    cryptoPrices.forEach((c) => {
+      const delta = (Math.random() - 0.48) * 0.35;
+      c.price = Math.max(0.01, c.price * (1 + delta / 100));
+      c.chg += delta;
+    });
+    renderTicker();
+  }, 4000);
+
+  // Auto-save every 2s so live profit, balances, and settings are always persisted
+  setInterval(saveState, 2000);
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
